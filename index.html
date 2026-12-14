@@ -262,6 +262,26 @@ main{padding:26px clamp(16px,3vw,36px) 60px;display:flex;flex-direction:column;g
   <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" type="button" id="cNo">Keep it</button><button class="btn pri" type="button" id="cYes" style="background:#c2410c;border-color:#c2410c">Delete</button></div>
 </div>
 
+<style>
+.dlgx{position:fixed;z-index:31;left:0;right:0;top:12%;margin:auto;width:min(500px,92%);background:var(--card);border-radius:16px;padding:20px;display:none;border:1px solid var(--line);box-shadow:0 20px 50px #0004}
+.dlgx h3{font-size:18px;margin-bottom:4px}
+.dlgx label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;margin-top:12px}
+.dlgx input,.dlgx select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 11px;font-size:16px;font-weight:400;min-height:42px}
+.dlgx .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+</style>
+<div class="dlgx" id="pdlg" role="dialog" aria-modal="true" aria-labelledby="pH">
+  <h3 id="pH">Publish to a channel</h3><p class="muted" id="pTitle" style="margin:0;font-size:14px"></p>
+  <label>Channel<select id="pCh"></select></label>
+  <label>Link to the post<input id="pUrl" type="url" placeholder="https://…"></label>
+  <label>Date published<input id="pDate" type="date"></label>
+  <p class="ferr" id="pErr"></p>
+  <div class="row"><button class="btn" type="button" id="pUn" style="margin-inline-end:auto;color:#c2410c">Not published here</button><button class="btn" type="button" id="pNo">Cancel</button><button class="btn pri" type="button" id="pSave">Mark as published</button></div>
+</div>
+<div class="dlgx" id="kdlg" role="dialog" aria-modal="true" aria-labelledby="kH">
+  <h3 id="kH">Team password</h3><p class="muted" id="kMsg" style="margin:0;font-size:14px"></p>
+  <label>Password<input id="kIn" type="password" autocomplete="current-password"></label>
+  <div class="row"><button class="btn" type="button" id="kNo">Cancel</button><button class="btn pri" type="button" id="kOk">Save password</button></div>
+</div>
 <script>window.STATIC_MEDIA = {"9e31d9ed5b8ccba93748431f51c31fa1": "media/g2Z3klXZ7YI.jpg", "b94fab7f9fe0b19723226977679a866a": "media/92DFt2JqR4E.jpg", "75e604f2762604fc37deb4e9befa54bc": "media/utorvjOnd9E.jpg", "c24d67fb105cf61fd3fcadcbc0f1f319": "media/aXl7nO1BgwI.jpg", "76d0ff525757f8c71d239a284d0e437b": "media/O2SUnYCYjro.jpg", "49f51db23bb2d86fd5c9c77909d0c892": "media/F5gi0P_yKlk.jpg", "b290d78a885c06ca72c07acdd62c08dc": "media/mZ21pHKJcYM.jpg", "577ca6488ac1d42714ddb1b6bccf01e5": "media/GSQrzoE7Zmk.jpg", "d3492890b48a213e2110933b8d3875d7": "media/pU1pZwB63nM.jpg", "7080fa8e7e59352dc51d37c96f64ce97": "media/1zxChFmJ1JM.jpg", "8c20c2a923b3198adaafdb6809eea037": "media/yXTEKC6lX9c.jpg", "933ed8222419adabf13094917f483621": "media/new_same1000.jpg", "7510dc57abaa444ea6ad0ef4987b4298": "media/new_same1000_short.jpg", "9569d50493a8f265fde8b1cca39c788d": "media/new_deliv.jpg", "d8f628a623605cbe205c51ecd424d255": "media/new_deliv_short.jpg", "6c2b02e96467a4ea9abdc7554748988f": "media/new_agency.jpg", "f1cb95c5aee98cb3d3bd32fa1b6a9f07": "media/new_agency_short.jpg", "f81e18215136eae1d6974590798da2d0": "media/Pipeleo_Same_1000_Prospects.mp4", "ab594eaa90db28654c2a39ba925903de": "media/Pipeleo_Same_1000_Prospects_Short_vertical.mp4", "5eb78a8fb6a8581b3a2d8c88a5f265d4": "media/Pipeleo_Cold_Email_Deliverability.mp4", "53b7e99a0746a228864d364da7526f3b": "media/Pipeleo_Cold_Email_Deliverability_Short_vertical.mp4", "d55105127a6bbcc5bf5fba136e226e66": "media/Pipeleo_Choosing_A_Lead_Gen_Agency.mp4", "7d951cf4e572e6ba2e5d52952e254715": "media/Pipeleo_Choosing_A_Lead_Gen_Agency_Short_vertical.mp4"};</script>
 <script>
 {
@@ -275,8 +295,8 @@ const firstPub = i => onCh(i).map(([k]) => i[k + "Date"]).filter(d => /^\d{4}-/.
 const everywhere = i => onCh(i).length === CH.length;
 function chips(i, mark) {
   return `<div class="chips">${CH.map(([k, l]) => i[k + "Status"] === "Posted"
-    ? `<span class="chip on ch-${k}">✓ ${l}${i[k + "Date"] ? " · " + fmtDate(i[k + "Date"]) : ""}</span>`
-    : mark && db ? `<button type="button" class="chip add" data-mark="${esc(i.id)}|${k}" title="Mark as posted on ${l} today">+ ${l}</button>`
+    ? (mark && edit ? `<button type="button" class="chip on ch-${k}" data-pub="${esc(i.id)}|${k}" title="Edit ${l} link or date">✓ ${l}${i[k + "Date"] ? " · " + fmtDate(i[k + "Date"]) : ""}</button>` : `<span class="chip on ch-${k}">✓ ${l}${i[k + "Date"] ? " · " + fmtDate(i[k + "Date"]) : ""}</span>`)
+    : mark && edit ? `<button type="button" class="chip add" data-pub="${esc(i.id)}|${k}" title="Publish on ${l}">+ ${l}</button>`
     : `<span class="chip off">${l}${i[k + "Status"] === "Scheduled" ? " · scheduled" : ""}</span>`).join("")}</div>`;
 }
 const TABS = [["All", null], ["Long videos", ["Long video"]], ["Shorts", ["Short"]], ["LinkedIn posts", ["LinkedIn post"]], ["Ideas & scripts", ["Idea", "Script"]], ["Other", ["Other"]]];
@@ -292,6 +312,7 @@ const ICON = {
   doc: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>',
   bulb: '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0012 3z"/></svg>'
 };
+let api = false, edit = false;
 let base = [], dbDocs = {}, items = [], db = null, assets = null, dl = null, statsAt = "", updatedAt = "";
 const MEDIA = window.STATIC_MEDIA || null;
 const blob = id => MEDIA ? (MEDIA[id] || "") : "/_blob/" + encodeURIComponent(id);
@@ -396,7 +417,7 @@ function library() {
       <div class="ti">${thumb(i)}<div><b>${esc(i.title)}</b><span>${esc(i.keywords || i.notes || "No keywords yet")}</span></div></div>
       <div>${pill(i.status)}</div><div class="hideS muted" style="font-size:13px">${esc(i.type)}</div>
       <div class="plat">${firstPub(i) ? `<b style="font-size:13px">${fmtDate(firstPub(i))}</b>` : `<span class="muted">Not yet</span>`}</div>
-      <div class="hideS">${chips(i, false)}</div>
+      <div class="hideS">${chips(i, true)}</div>
       <div class="num hideS">${i.views != null ? (+i.views).toLocaleString() : "–"}</div></div>`).join("") : `<div class="tr"><p class="empty">Nothing matches. Try another filter or search.</p></div>`);
 }
 
@@ -408,9 +429,9 @@ function pipeline() {
     const pubLane = s === "Published";
     const L = items.filter(f).sort((a, b) => pubLane ? firstPub(b).localeCompare(firstPub(a)) : String(a.plannedDate || "9").localeCompare(String(b.plannedDate || "9")));
     return `<div class="lane" data-lane="${esc(s)}"><h3><span><span class="pill" style="background:${c}1f;color:${c}">${esc(label)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</span><em>${L.length}</em></h3>` +
-      L.map(i => `<div class="kc" draggable="${!!db}" data-drag="${esc(i.id)}" data-open="${esc(i.id)}"><div class="r">${thumb(i)}<span>${esc(i.type)}</span></div><b>${esc(i.title)}</b>
+      L.map(i => `<div class="kc" draggable="${edit}" data-drag="${esc(i.id)}" data-open="${esc(i.id)}"><div class="r">${thumb(i)}<span>${esc(i.type)}</span></div><b>${esc(i.title)}</b>
       ${pubLane ? `<div class="r"><span>Published ${firstPub(i) ? fmtDate(firstPub(i)) : ""}</span></div>${chips(i, true)}` : `<div class="r">${i.plannedDate ? `<span>Planned ${fmtDate(i.plannedDate)}</span>` : ""}
-      ${db ? `<button class="nx" type="button" data-next="${esc(i.id)}">Next →</button>` : ""}</div>`}</div>`).join("") + `</div>`;
+      ${edit ? `<button class="nx" type="button" data-next="${esc(i.id)}">Next →</button>` : ""}</div>${s === "Ready" ? chips(i, true) : ""}`}</div>`).join("") + `</div>`;
   }).join("");
 }
 
@@ -475,12 +496,12 @@ function showItem(id) {
   if (i.views != null) meta.push(["Views / likes / comments", `${i.views} / ${i.likes ?? 0} / ${i.comments ?? 0}`]);
   if (i.plannedDate && i.status !== "Published") meta.push(["Planned for", fmtDate(i.plannedDate)]);
   const sec = (t, k, txt) => txt ? `<div><div class="th2"><h3 style="font-size:15px">${t}</h3><button class="btn sm" type="button" data-copytxt="${k}">${ICON.copy}Copy</button></div><div class="txt" style="margin-top:8px">${esc(txt)}</div></div>` : "";
-  $("dBody").innerHTML = media + (links ? `<div class="qlinks">${links}</div>` : "") + `<div class="meta">${meta.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("")}</div>` +
+  $("dBody").innerHTML = media + (links ? `<div class="qlinks">${links}</div>` : "") + `<div><h3 style="font-size:15px;margin-bottom:8px">Channels</h3>${chips(i, true)}</div>` + `<div class="meta">${meta.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("")}</div>` +
     (i.keywords ? `<div class="th2"><h3 style="font-size:15px">Keywords / tags</h3><button class="btn sm" type="button" data-copytxt="keywords">${ICON.copy}Copy</button></div><div style="display:flex;flex-wrap:wrap;gap:6px">${i.keywords.split(",").map(k => k.trim()).filter(Boolean).map(k => `<span class="pill" style="background:var(--chip);color:var(--soft)">${esc(k)}</span>`).join("")}</div>` : "") +
     (i.notes ? `<div class="txt" style="border-left:4px solid var(--am)"><b>Notes: </b>${esc(i.notes)}</div>` : "") +
     sec("Description", "desc", i.desc) + sec("Transcript", "transcript", i.transcript) +
-    (!i.desc && !i.transcript && !i.notes ? `<p class="empty">No description or transcript yet.${db ? " Use Edit to add them." : ""}</p>` : "");
-  $("dFoot").innerHTML = db ? `<button class="btn pri" type="button" id="eBtn">${ICON.edit}Edit</button><select id="mv" aria-label="Move to stage" class="btn" style="padding:0 10px">${STAGES.map(([s]) => `<option ${s === i.status ? "selected" : ""}>${esc(s)}</option>`).join("")}</select><button class="btn del" type="button" id="xBtn">Delete</button>` : (MEDIA ? "" : `<span class="muted">Sign in to claude.ai to edit.</span>`);
+    (!i.desc && !i.transcript && !i.notes ? `<p class="empty">No description or transcript yet.${edit ? " Use Edit to add them." : ""}</p>` : "");
+  $("dFoot").innerHTML = edit ? `<button class="btn pri" type="button" data-pub="${esc(i.id)}|">${ICON.play}Publish to a channel</button><button class="btn" type="button" id="eBtn">${ICON.edit}Edit</button><select id="mv" aria-label="Move to stage" class="btn" style="padding:0 10px">${STAGES.map(([s]) => `<option ${s === i.status ? "selected" : ""}>${esc(s)}</option>`).join("")}</select><button class="btn del" type="button" id="xBtn">Delete</button>` : (MEDIA ? `<span class="muted">Editing isn't switched on for this site yet.</span>` : `<span class="muted">Sign in to claude.ai to edit.</span>`);
   openDrawer();
 }
 
@@ -520,9 +541,31 @@ function form(i) {
   openDrawer(); $("fTitle").focus();
 }
 
+const KEY = "pipeleo-edit-key";
+function getKey() { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } }
+function askKey(msg) {
+  return new Promise(res => {
+    $("kMsg").textContent = msg || "Enter the team password to save changes on this site.";
+    $("kIn").value = ""; $("kdlg").style.display = "block"; $("cScrim").classList.add("open"); $("kIn").focus();
+    $("kOk").onclick = () => { const v = $("kIn").value.trim(); try { localStorage.setItem(KEY, v); } catch {} close(); res(v); };
+    $("kNo").onclick = () => { close(); res(""); };
+    function close() { $("kdlg").style.display = "none"; $("cScrim").classList.remove("open"); }
+  });
+}
+async function apiPut(id, doc) {
+  let key = getKey() || await askKey();
+  if (!key) throw new Error("No password entered.");
+  for (let n = 0; n < 2; n++) {
+    const r = await fetch("/api/items/" + encodeURIComponent(id), { method: "PUT", headers: { "content-type": "application/json", "x-edit-key": key }, body: JSON.stringify(doc) });
+    if (r.ok) { dbDocs[id] = doc; merge(); return; }
+    if (r.status === 401 && n === 0) { key = await askKey("That password didn't work. Try again."); if (!key) break; continue; }
+    throw new Error(r.status === 401 ? "Wrong password." : "The site couldn't save (" + r.status + ").");
+  }
+  throw new Error("Not saved.");
+}
 async function write(id, data) {
   const doc = { ...data }; delete doc.id;
-  await db.doc("items/" + id).set(doc);
+  if (db) await db.doc("items/" + id).set(doc); else if (api) await apiPut(id, doc); else throw new Error("Editing isn't available here.");
 }
 async function save(old) {
   const v = k => $(k).value.trim();
@@ -541,14 +584,15 @@ async function save(old) {
   } catch (e) { $("ferr").textContent = "Couldn't save: " + (e && e.message || "please try again."); $("sBtn").disabled = false; }
 }
 async function patch(id, change) {
-  const i = items.find(x => x.id === id); if (!i || !db) return;
+  const i = items.find(x => x.id === id); if (!i || !edit) return;
   try { await write(id, { ...i, ...change, updated: Date.now() }); } catch (e) { $("msg").textContent = "Couldn't save that change: " + (e && e.message || "error"); }
 }
 
 /* ---------- events ---------- */
 document.addEventListener("click", async e => {
   const t = e.target;
-  if (t.closest("[data-add]")) { if (db) form(); else $("msg").textContent = "Sign in to claude.ai to add content."; return; }
+  if (t.closest("[data-add]")) { if (edit) form(); else $("msg").textContent = MEDIA ? "Editing isn't switched on for this site yet." : "Sign in to claude.ai to add content."; return; }
+  const pb = t.closest("[data-pub]"); if (pb) { e.stopPropagation(); const [id, k] = pb.dataset.pub.split("|"); pubDialog(id, k); return; }
   const li = t.closest("[data-li]"); if (li) { e.stopPropagation(); const d = new Date(); patch(li.dataset.li, { liStatus: "Posted", liDate: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }); return; }
   const mk = t.closest("[data-mark]"); if (mk) { e.stopPropagation(); const [id, k] = mk.dataset.mark.split("|"); patch(id, { [k + "Status"]: "Posted", [k + "Date"]: todayStr(), status: "Published" }); return; }
   const nx = t.closest("[data-next]"); if (nx) { e.stopPropagation(); const i = items.find(x => x.id === nx.dataset.next); const k = STAGES.findIndex(s => s[0] === i.status); patch(i.id, { status: STAGES[Math.min(k + 1, 4)][0] }); return; }
@@ -569,15 +613,48 @@ document.addEventListener("click", async e => {
 document.addEventListener("change", e => { if (e.target.id === "mv") patch(openId, { status: e.target.value }); });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && popCol) { closePop(); return; }
-  if (e.key === "Escape") { if ($("confirm").style.display === "block") hideConfirm(); else closeDrawer(); }
+  if (e.key === "Escape") { if ($("pdlg").style.display === "block") hidePub(); else if ($("confirm").style.display === "block") hideConfirm(); else closeDrawer(); }
   if (e.key === "Enter" && e.target.matches(".tr.row")) showItem(e.target.dataset.open);
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("q").focus(); }
 });
+let pubId = null;
+function pubDialog(id, k) {
+  const i = items.find(x => x.id === id); if (!i) return; pubId = id;
+  k = k || (CH.find(([c]) => i[c + "Status"] !== "Posted") || CH[0])[0];
+  $("pTitle").textContent = i.title;
+  $("pCh").innerHTML = CH.map(([c, l]) => `<option value="${c}" ${c === k ? "selected" : ""}>${l}${i[c + "Status"] === "Posted" ? " (published)" : ""}</option>`).join("");
+  fillPub(); $("pErr").textContent = "";
+  $("pdlg").style.display = "block"; $("cScrim").classList.add("open"); $("pCh").focus();
+}
+function fillPub() {
+  const i = items.find(x => x.id === pubId), k = $("pCh").value, posted = i[k + "Status"] === "Posted";
+  $("pUrl").value = i[k + "Url"] || ""; $("pDate").value = /^\d{4}-/.test(i[k + "Date"] || "") ? i[k + "Date"] : todayStr();
+  $("pUn").style.display = posted ? "" : "none"; $("pSave").textContent = posted ? "Save changes" : "Mark as published";
+}
+function hidePub() { $("pdlg").style.display = "none"; $("cScrim").classList.remove("open"); pubId = null; }
+$("pCh").addEventListener("change", fillPub);
+$("pNo").onclick = hidePub;
+$("pSave").onclick = async () => {
+  const k = $("pCh").value, url = $("pUrl").value.trim(), d = $("pDate").value;
+  if (url && !safe(url)) { $("pErr").textContent = "The link needs to start with https://"; return; }
+  if (!d) { $("pErr").textContent = "Pick the date it was published."; return; }
+  $("pErr").textContent = "Saving…"; $("pSave").disabled = true;
+  const id = pubId;
+  try { const i = items.find(x => x.id === id); await write(id, { ...i, [k + "Url"]: url, [k + "Status"]: "Posted", [k + "Date"]: d, status: "Published", updated: Date.now() }); hidePub(); }
+  catch (e) { $("pErr").textContent = "Couldn't save: " + (e && e.message || "please try again."); }
+  $("pSave").disabled = false;
+};
+$("pUn").onclick = async () => {
+  const k = $("pCh").value, id = pubId, i = items.find(x => x.id === id);
+  const rest = CH.filter(([c]) => c !== k && i[c + "Status"] === "Posted").length;
+  try { await write(id, { ...i, [k + "Status"]: "Not posted", [k + "Date"]: "", status: rest ? i.status : "Ready", updated: Date.now() }); hidePub(); }
+  catch (e) { $("pErr").textContent = "Couldn't save: " + (e && e.message || "please try again."); }
+};
 function hideConfirm() { $("confirm").style.display = "none"; $("cScrim").classList.remove("open"); deleting = null; }
 $("cNo").onclick = hideConfirm;
 $("cYes").onclick = async () => {
   const d = deleting; hideConfirm(); closeDrawer();
-  try { if (base.some(b => b.id === d.id)) await db.doc("items/" + d.id).set({ deleted: true, updated: Date.now() }); else await db.doc("items/" + d.id).delete(); }
+  try { if (base.some(b => b.id === d.id) || !db) await write(d.id, { deleted: true, updated: Date.now() }); else await db.doc("items/" + d.id).delete(); }
   catch (e) { $("msg").textContent = "Couldn't delete: " + (e && e.message || "error"); }
 };
 $("dClose").onclick = closeDrawer; $("scrim").onclick = closeDrawer;
@@ -596,11 +673,20 @@ fetch("library.json", { cache: "no-cache" }).then(r => r.json()).then(j => { bas
   .catch(() => { $("msg").textContent = "Couldn't load the YouTube library file."; });
 const timer = setTimeout(() => { if (!db) $("msg").textContent = "Showing the YouTube library only. Sign in to claude.ai to see shared edits and add content."; }, 10000);
 (async () => {
-  if (MEDIA) { clearTimeout(timer); for (const e of document.querySelectorAll("[data-add], .sidecta")) e.style.display = "none"; $("msg").textContent = `${base.length} pieces of content${updatedAt ? " · updated " + new Date(updatedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : ""}`; return; }
+  if (MEDIA) {
+    clearTimeout(timer);
+    try {
+      const r = await fetch("/api/items", { cache: "no-store" });
+      if (r.ok) { const j = await r.json(); dbDocs = j.items || {}; api = true; edit = true; merge(); $("msg").textContent = `${items.length} pieces of content · changes save for the whole team`; return; }
+    } catch {}
+    for (const e of document.querySelectorAll("[data-add], .sidecta")) e.style.display = "none";
+    $("msg").textContent = `${base.length} pieces of content · view only${updatedAt ? " · updated " + new Date(updatedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : ""}`; return;
+  }
   try { dl = await claude.use("downloads"); } catch { dl = null; }
   try { assets = await claude.use("assets"); } catch { assets = null; }
   try { db = await claude.use("db"); } catch { db = null; }
   if (!db) { clearTimeout(timer); $("msg").textContent = "Showing the YouTube library only. Sign in to claude.ai to see shared edits and add content."; return; }
+  edit = true;
   db.collection("items").onSnapshot(snap => {
     clearTimeout(timer);
     dbDocs = {}; for (const d of snap.docs) dbDocs[d.id] = d.data();
