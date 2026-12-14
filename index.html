@@ -144,6 +144,28 @@ main{padding:26px clamp(16px,3vw,36px) 60px;display:flex;flex-direction:column;g
 .sel select{min-height:38px;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:0 10px;font-size:14px}
 .table{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:14px}
 .tr{display:grid;grid-template-columns:minmax(0,2.4fr) 110px 100px 90px minmax(150px,1.1fr) 60px;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.th button.hd{display:flex;align-items:center;gap:6px;border:0;background:none;padding:4px 6px;margin:-4px -6px;border-radius:6px;font:inherit;color:inherit;cursor:pointer;text-align:start}
+.th button.hd:hover{background:light-dark(#e6e1d8,#243049)}
+.th button.hd svg{width:13px;height:13px;opacity:.55}
+.th button.hd.act{color:var(--gr)}.th button.hd.act svg{opacity:1;fill:currentColor}
+.th .r{justify-content:flex-end;display:flex}
+.fpop{position:fixed;z-index:25;width:270px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0003;padding:8px;font-size:14px;display:none}
+.fpop.open{display:block}
+.fpop .srt{display:block;width:100%;text-align:start;border:0;background:none;padding:8px 10px;border-radius:8px;font:inherit}
+.fpop .srt:hover{background:var(--chip)}
+.fpop hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+.fpop h5{margin:6px 10px;font-size:12px;color:var(--soft)}
+.fpop .lk{display:flex;gap:12px;padding:0 10px 6px;font-size:12px}
+.fpop .lk button{border:0;background:none;color:var(--bl);padding:0;font:inherit;text-decoration:underline;cursor:pointer}
+.fpop input[type=search]{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 10px;font-size:14px;margin-bottom:6px}
+.fpop .vals{max-height:220px;overflow:auto;display:flex;flex-direction:column}
+.fpop label{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:6px;cursor:pointer}
+.fpop label:hover{background:var(--chip)}
+.fpop label span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fpop label em{font-style:normal;font-size:12px;color:var(--soft)}
+.fpop input[type=checkbox]{width:16px;height:16px;accent-color:var(--gr)}
+.fpop .ok{display:flex;gap:8px;justify-content:flex-end;padding:8px 4px 2px}
+.clearf{border:0;background:none;color:var(--gr);font-weight:600;font-size:13px;cursor:pointer;padding:0 4px}
 .tr.th{border-top:0;background:var(--chip);font-size:12px;font-weight:700;color:var(--soft);padding-block:10px}
 .tr.row{cursor:pointer}
 .tr.row:hover{background:light-dark(#faf8f4,#182033)}
@@ -168,6 +190,7 @@ main{padding:26px clamp(16px,3vw,36px) 60px;display:flex;flex-direction:column;g
     </div>
   </div>
   <div class="table" id="table"></div>
+  <div class="fpop" id="fpop" role="dialog" aria-label="Filter column"></div>
 </section>
 
 <style>
@@ -342,6 +365,15 @@ function overview() {
   $("liGap").innerHTML = gap.length ? gap.slice(0, 7).map(i => `<div class="li" data-open="${esc(i.id)}">${thumb(i)}<div class="tt"><b>${esc(i.title)}</b><span>Published ${fmtDate(firstPub(i))}</span>${chips(i, true)}</div></div>`).join("") + (gap.length > 7 ? `<p class="empty">And ${gap.length - 7} more. Filter the library by channel to see them.</p>` : "") : `<p class="empty">Everything published is on every channel.</p>`;
 }
 
+const COLS = [
+  ["title", "Content", i => i.title, v => v],
+  ["status", "Stage", i => i.status, v => v],
+  ["type", "Type", i => i.type, v => v],
+  ["pub", "Published", i => firstPub(i), v => v ? new Date(v + "T00:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "Not yet"],
+  ["ch", "Channels", i => onCh(i).map(c => c[1]).join(" + ") || "None", v => v],
+  ["views", "Views", i => i.views == null ? -1 : +i.views, v => v < 0 ? "No data" : v.toLocaleString()]];
+const colF = {}; let colSort = null, popCol = null;
+const passCols = (i, skip) => COLS.every(([k, , g]) => k === skip || !colF[k] || colF[k].has(String(g(i))));
 const RANK = { "Ready": 0, "In production": 1, "Scripting": 2, "Published": 3, "Idea": 4 };
 const rank = i => RANK[i.status] ?? 5;
 function library() {
@@ -349,13 +381,17 @@ function library() {
   const q = $("q").value.trim().toLowerCase(), types = TABS.find(t => t[0] === tab)[1];
   const fc = $("fYt").value, so = $("fSort").value;
   const chOk = i => !fc || (fc === "all" ? everywhere(i) : fc.startsWith("on:") ? i[fc.slice(3) + "Status"] === "Posted" : i[fc.slice(4) + "Status"] !== "Posted");
-  let L = items.filter(i => (!types || types.includes(i.type)) && chOk(i) &&
+  let L = items.filter(i => (!types || types.includes(i.type)) && chOk(i) && passCols(i) &&
     (!q || [i.title, i.keywords, i.desc, i.transcript, i.notes].join(" ").toLowerCase().includes(q)));
   L.sort(so === "views" ? (a, b) => (b.views || 0) - (a.views || 0) : so === "title" ? (a, b) => a.title.localeCompare(b.title) : so === "titlez" ? (a, b) => b.title.localeCompare(a.title) :
     so === "pub" ? (a, b) => firstPub(b).localeCompare(firstPub(a)) || rank(a) - rank(b) :
     so === "new" ? (a, b) => String(b.ytDate || b.plannedDate || "").localeCompare(String(a.ytDate || a.plannedDate || "")) || (b.created || 0) - (a.created || 0) :
     (a, b) => rank(a) - rank(b) || String(b.ytDate || b.plannedDate || "").localeCompare(String(a.ytDate || a.plannedDate || "")) || (a.created || 0) - (b.created || 0));
-  $("table").innerHTML = `<div class="tr th"><span>Content</span><span>Stage</span><span>Type</span><span>Published</span><span>Channels</span><span style="text-align:end">Views</span></div>` +
+  if (colSort) { const g = COLS.find(c => c[0] === colSort[0])[2], d = colSort[1];
+    L.sort((a, b) => { const x = g(a), y = g(b); return d * (typeof x === "number" ? x - y : String(x).localeCompare(String(y))); }); }
+  const anyF = Object.values(colF).some(Boolean) || colSort;
+  $("table").innerHTML = `<div class="tr th">${COLS.map(([k, l]) => `<span${k === "views" ? ' class="r"' : ""}><button type="button" class="hd${colF[k] || (colSort && colSort[0] === k) ? " act" : ""}" data-col="${k}" aria-label="Filter and sort ${l}">${l}<svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg></button></span>`).join("")}</div>` +
+    (anyF ? `<div class="tr" style="padding-block:8px"><span class="muted" style="font-size:13px">Showing ${L.length} of ${items.length}. Column filters on.</span><span></span><span></span><span></span><span></span><button type="button" class="clearf" id="clearF">Clear</button></div>` : "") +
     (L.length ? L.map(i => `<div class="tr row" data-open="${esc(i.id)}" tabindex="0" role="button" aria-label="Open ${esc(i.title)}">
       <div class="ti">${thumb(i)}<div><b>${esc(i.title)}</b><span>${esc(i.keywords || i.notes || "No keywords yet")}</span></div></div>
       <div>${pill(i.status)}</div><div class="hideS muted" style="font-size:13px">${esc(i.type)}</div>
@@ -378,6 +414,42 @@ function pipeline() {
   }).join("");
 }
 
+function openPop(k, btn) {
+  popCol = k; const [, label, g, fmt] = COLS.find(c => c[0] === k);
+  const pool = items.filter(i => passCols(i, k));
+  const counts = new Map(); for (const i of pool) { const v = String(g(i)); counts.set(v, (counts.get(v) || 0) + 1); }
+  const vals = [...counts.keys()].sort((a, b) => k === "views" ? +a - +b : k === "pub" ? b.localeCompare(a) : a.localeCompare(b));
+  const sel = colF[k];
+  const num = k === "views" || k === "pub";
+  $("fpop").innerHTML = `<button type="button" class="srt" data-srt="1">${num ? (k === "pub" ? "Sort oldest → newest" : "Sort low → high") : "Sort A → Z"}</button>
+    <button type="button" class="srt" data-srt="-1">${num ? (k === "pub" ? "Sort newest → oldest" : "Sort high → low") : "Sort Z → A"}</button><hr>
+    <h5>Filter by values: ${esc(label)}</h5><div class="lk"><button type="button" data-all="1">Select all</button><button type="button" data-all="0">Clear</button></div>
+    <input type="search" id="fpq" placeholder="Search values" aria-label="Search values">
+    <div class="vals" id="fpv">${vals.map(v => `<label data-v="${esc(fmt(k === "views" ? +v : v).toLowerCase())}"><input type="checkbox" value="${esc(v)}" ${!sel || sel.has(v) ? "checked" : ""}><span>${esc(fmt(k === "views" ? +v : v))}</span><em>${counts.get(v)}</em></label>`).join("")}</div>
+    <div class="ok"><button type="button" class="btn sm" id="fpCancel">Cancel</button><button type="button" class="btn sm pri" id="fpOk" style="background:var(--gr);border-color:var(--gr)">OK</button></div>`;
+  const r = btn.getBoundingClientRect(), p = $("fpop");
+  p.classList.add("open");
+  p.style.top = Math.min(r.bottom + 6, innerHeight - p.offsetHeight - 8) + "px";
+  p.style.left = Math.max(8, Math.min(r.left, innerWidth - 280)) + "px";
+  $("fpq").focus();
+}
+function closePop() { $("fpop").classList.remove("open"); popCol = null; }
+$("fpop").addEventListener("click", e => {
+  const t = e.target;
+  const sr = t.closest("[data-srt]"); if (sr) { colSort = [popCol, +sr.dataset.srt]; closePop(); render(); return; }
+  const al = t.closest("[data-all]"); if (al) { for (const c of $("fpv").querySelectorAll("label:not([hidden]) input")) c.checked = al.dataset.all === "1"; return; }
+  if (t.id === "fpCancel") { closePop(); return; }
+  if (t.id === "fpOk") {
+    const boxes = [...$("fpv").querySelectorAll("input")], on = boxes.filter(b => b.checked).map(b => b.value);
+    const prev = colF[popCol];
+    // values hidden by other filters keep their previous state
+    const set = new Set(on); if (prev) for (const v of prev) if (!boxes.some(b => b.value === v)) set.add(v);
+    colF[popCol] = boxes.every(b => b.checked) ? null : set;
+    closePop(); render();
+  }
+});
+$("fpop").addEventListener("input", e => { if (e.target.id === "fpq") { const q = e.target.value.toLowerCase(); for (const l of $("fpv").children) l.hidden = q && !l.dataset.v.includes(q); } });
+document.addEventListener("mousedown", e => { if (popCol && !e.target.closest("#fpop") && !e.target.closest("[data-col]")) closePop(); });
 function render() {
   $("nLib").textContent = items.length; $("nPipe").textContent = items.filter(i => i.status !== "Published").length;
   if (view === "overview") overview(); else if (view === "library") library(); else pipeline();
@@ -480,6 +552,8 @@ document.addEventListener("click", async e => {
   const li = t.closest("[data-li]"); if (li) { e.stopPropagation(); const d = new Date(); patch(li.dataset.li, { liStatus: "Posted", liDate: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }); return; }
   const mk = t.closest("[data-mark]"); if (mk) { e.stopPropagation(); const [id, k] = mk.dataset.mark.split("|"); patch(id, { [k + "Status"]: "Posted", [k + "Date"]: todayStr(), status: "Published" }); return; }
   const nx = t.closest("[data-next]"); if (nx) { e.stopPropagation(); const i = items.find(x => x.id === nx.dataset.next); const k = STAGES.findIndex(s => s[0] === i.status); patch(i.id, { status: STAGES[Math.min(k + 1, 4)][0] }); return; }
+  const hc = t.closest("[data-col]"); if (hc) { if (popCol === hc.dataset.col) closePop(); else openPop(hc.dataset.col, hc); return; }
+  if (t.closest("#clearF")) { for (const k in colF) colF[k] = null; colSort = null; render(); return; }
   const tb = t.closest("[data-tab]"); if (tb) { tab = tb.dataset.tab; render(); return; }
   const dd = t.closest("[data-dl]");
   if (dd) { const i = items.find(x => x.id === dd.dataset.dl); const lab = dd.lastChild.textContent; dd.lastChild.textContent = "Preparing…"; dd.disabled = true;
@@ -494,6 +568,7 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("change", e => { if (e.target.id === "mv") patch(openId, { status: e.target.value }); });
 document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && popCol) { closePop(); return; }
   if (e.key === "Escape") { if ($("confirm").style.display === "block") hideConfirm(); else closeDrawer(); }
   if (e.key === "Enter" && e.target.matches(".tr.row")) showItem(e.target.dataset.open);
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("q").focus(); }
@@ -507,7 +582,8 @@ $("cYes").onclick = async () => {
 };
 $("dClose").onclick = closeDrawer; $("scrim").onclick = closeDrawer;
 $("q").addEventListener("input", () => { if (view !== "library" && $("q").value) location.hash = "library"; else render(); });
-for (const id of ["fYt", "fSort"]) $(id).addEventListener("change", render);
+$("fYt").addEventListener("change", render);
+$("fSort").addEventListener("change", () => { colSort = null; render(); });
 $("board").addEventListener("dragstart", e => { const c = e.target.closest("[data-drag]"); if (c) { dragId = c.dataset.drag; e.dataTransfer.effectAllowed = "move"; } });
 $("board").addEventListener("dragover", e => { const l = e.target.closest("[data-lane]"); if (l && dragId) { e.preventDefault(); for (const x of $("board").children) x.classList.toggle("drop", x === l); } });
 $("board").addEventListener("drop", e => { const l = e.target.closest("[data-lane]"); if (l && dragId) { e.preventDefault(); patch(dragId, { status: l.dataset.lane }); } dragId = null; for (const x of $("board").children) x.classList.remove("drop"); });
