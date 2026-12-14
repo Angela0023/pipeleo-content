@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pipeleo Content</title>
-<meta name="claude:search" content="Pipeleo's shared content hub: a dashboard for every YouTube video, Short, LinkedIn post, script and idea. The team sees publishing stats, browses a searchable library with descriptions and transcripts to copy, moves work across a pipeline board and adds new content with files. Navy sidebar, warm light workspace, orange and violet accents, like a modern marketing dashboard.">
+<meta name="claude:search" content="Pipeleo's shared content hub: a dashboard for every YouTube video, Short, LinkedIn and X post, script and idea. The team sees publishing stats, browses a searchable library with descriptions and transcripts to copy, moves work across a pipeline board and adds new content with files. Navy sidebar, warm light workspace, orange and violet accents, like a modern marketing dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -120,7 +120,7 @@ main{padding:26px clamp(16px,3vw,36px) 60px;display:flex;flex-direction:column;g
 .li:first-child{border-top:0}
 .li .tt{flex:1}
 .li .tt b{display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.li .tt span{font-size:12px;color:var(--soft)}
+.li .tt>span{font-size:12px;color:var(--soft);display:block;margin-bottom:4px}
 .empty{color:var(--soft);font-size:14px;padding:14px 0}
 </style>
 <section id="v-overview" class="view" hidden>
@@ -131,7 +131,7 @@ main{padding:26px clamp(16px,3vw,36px) 60px;display:flex;flex-direction:column;g
   </div>
   <div class="two" style="margin-top:18px">
     <div class="card"><h2>Up next <small>Scripting, in production and ready</small></h2><div class="list" id="next"></div></div>
-    <div class="card"><h2>Not on LinkedIn yet <small id="liCount"></small></h2><div class="list" id="liGap"></div></div>
+    <div class="card"><h2>Missing a channel <small id="liCount"></small></h2><div class="list" id="liGap"></div></div>
   </div>
 </section>
 
@@ -143,7 +143,7 @@ main{padding:26px clamp(16px,3vw,36px) 60px;display:flex;flex-direction:column;g
 .sel{display:flex;gap:8px;flex-wrap:wrap}
 .sel select{min-height:38px;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:0 10px;font-size:14px}
 .table{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:14px}
-.tr{display:grid;grid-template-columns:minmax(0,2.6fr) 110px 120px 130px 130px 70px;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.tr{display:grid;grid-template-columns:minmax(0,2.4fr) 110px 100px 90px minmax(150px,1.1fr) 60px;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
 .tr.th{border-top:0;background:var(--chip);font-size:12px;font-weight:700;color:var(--soft);padding-block:10px}
 .tr.row{cursor:pointer}
 .tr.row:hover{background:light-dark(#faf8f4,#182033)}
@@ -163,16 +163,21 @@ main{padding:26px clamp(16px,3vw,36px) 60px;display:flex;flex-direction:column;g
   <div class="filters">
     <div class="tabs" id="tTabs" role="group" aria-label="Type"></div>
     <div class="sel">
-      <select id="fYt" aria-label="YouTube status"><option value="">YouTube: all</option><option>Posted</option><option>Scheduled</option><option>Not posted</option></select>
-      <select id="fLi" aria-label="LinkedIn status"><option value="">LinkedIn: all</option><option>Posted</option><option>Scheduled</option><option>Not posted</option></select>
-      <select id="fSort" aria-label="Sort"><option value="stage">Ready first</option><option value="new">Newest first</option><option value="views">Most viewed</option><option value="title">Title A to Z</option></select>
+      <select id="fYt" aria-label="Channel filter"><option value="">All channels</option><option value="on:yt">On YouTube</option><option value="off:yt">Not on YouTube</option><option value="on:li">On LinkedIn</option><option value="off:li">Not on LinkedIn</option><option value="on:x">On X</option><option value="off:x">Not on X</option><option value="all">On every channel</option></select>
+      <select id="fSort" aria-label="Sort"><option value="stage">Ready first</option><option value="new">Newest first</option><option value="views">Most viewed</option><option value="title">Title A to Z</option><option value="titlez">Title Z to A</option><option value="pub">Published date</option></select>
     </div>
   </div>
   <div class="table" id="table"></div>
 </section>
 
 <style>
-.board{display:grid;grid-template-columns:repeat(5,minmax(240px,1fr));gap:14px;overflow-x:auto;padding-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:7px;border:1px solid transparent;white-space:nowrap;min-height:0;line-height:1.4}
+.chip.on.ch-yt{background:#e621171a;color:#d0190f}.chip.on.ch-li{background:#0a66c21a;color:#0a66c2}.chip.on.ch-x{background:light-dark(#0f14191a,#e7e9ea26);color:light-dark(#0f1419,#e7e9ea)}
+.chip.off{color:var(--soft);border-color:var(--line);border-style:dashed}
+.chip.add{background:none;color:var(--soft);border:1px dashed var(--soft);cursor:pointer}.chip.add:hover{color:var(--ink);border-color:var(--ink)}
+.lane h3 small{display:block;font-weight:500;font-size:11px;color:var(--soft)}
+.board{display:grid;grid-template-columns:repeat(6,minmax(240px,1fr));gap:14px;overflow-x:auto;padding-bottom:8px}
 .lane{background:light-dark(#efebe4,#121a2a);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:300px}
 .lane.drop{outline:2px dashed var(--vi);outline-offset:-4px}
 .lane h3{font-size:14px;display:flex;align-items:center;gap:8px;padding:2px 4px}
@@ -240,6 +245,17 @@ main{padding:26px clamp(16px,3vw,36px) 60px;display:flex;flex-direction:column;g
 const TYPES = ["Long video", "Short", "LinkedIn post", "Script", "Idea", "Other"];
 const STAGES = [["Idea", "#8a93a8"], ["Scripting", "#d99a1e"], ["In production", "#2f7fd8"], ["Ready", "#6c5ce7"], ["Published", "#1f9d63"]];
 const PLAT = ["Not posted", "Scheduled", "Posted"];
+const CH = [["yt", "YouTube"], ["li", "LinkedIn"], ["x", "X"]];
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const onCh = i => CH.filter(([k]) => i[k + "Status"] === "Posted");
+const firstPub = i => onCh(i).map(([k]) => i[k + "Date"]).filter(d => /^\d{4}-/.test(d || "")).sort()[0] || "";
+const everywhere = i => onCh(i).length === CH.length;
+function chips(i, mark) {
+  return `<div class="chips">${CH.map(([k, l]) => i[k + "Status"] === "Posted"
+    ? `<span class="chip on ch-${k}">✓ ${l}${i[k + "Date"] ? " · " + fmtDate(i[k + "Date"]) : ""}</span>`
+    : mark && db ? `<button type="button" class="chip add" data-mark="${esc(i.id)}|${k}" title="Mark as posted on ${l} today">+ ${l}</button>`
+    : `<span class="chip off">${l}${i[k + "Status"] === "Scheduled" ? " · scheduled" : ""}</span>`).join("")}</div>`;
+}
 const TABS = [["All", null], ["Long videos", ["Long video"]], ["Shorts", ["Short"]], ["LinkedIn posts", ["LinkedIn post"]], ["Ideas & scripts", ["Idea", "Script"]], ["Other", ["Other"]]];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -270,7 +286,7 @@ function thumb(i) {
   return `<span class="thumb${s ? " s" : ""}${img ? " img" : ""}" style="background:${bg}">${img}${img ? `<i class="pl">${ICON.play}</i>` : ic}${i.duration ? `<small>${esc(i.duration)}</small>` : ""}</span>`;
 }
 function norm(raw, id) {
-  const i = { id, title: "", type: "Other", status: "Idea", ytUrl: "", ytStatus: "Not posted", ytDate: "", liUrl: "", liStatus: "Not posted", liDate: "", driveUrl: "", plannedDate: "", keywords: "", desc: "", transcript: "", notes: "", ...raw };
+  const i = { id, title: "", type: "Other", status: "Idea", ytUrl: "", ytStatus: "Not posted", ytDate: "", liUrl: "", liStatus: "Not posted", liDate: "", xUrl: "", xStatus: "Not posted", xDate: "", driveUrl: "", plannedDate: "", keywords: "", desc: "", transcript: "", notes: "", ...raw };
   if (!i.ytUrl && /youtu/.test(i.url || "")) i.ytUrl = i.url;
   if (!i.driveUrl && i.url && !/youtu/.test(i.url)) i.driveUrl = i.url;
   if (!i.plannedDate && i.date && !i.ytDate) i.plannedDate = i.date;
@@ -301,10 +317,10 @@ function overview() {
   const pub = items.filter(i => i.ytStatus === "Posted");
   const long = pub.filter(i => i.type === "Long video").length, sh = pub.filter(i => i.type === "Short").length;
   const views = pub.reduce((a, i) => a + (+i.views || 0), 0);
-  const li = items.filter(i => i.liStatus === "Posted").length;
+  const li = items.filter(i => i.liStatus === "Posted").length, xx = items.filter(i => i.xStatus === "Posted").length;
   const prod = items.filter(i => ["Scripting", "In production", "Ready"].includes(i.status)).length;
   const ideas = items.filter(i => i.status === "Idea").length;
-  const K = [["Long videos on YouTube", long, "#6c5ce7", ICON.play, ""], ["Shorts on YouTube", sh, "#e4572e", ICON.play, ""], ["YouTube views", views, "#2f7fd8", '<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', statsAt ? "Snapshot " + statsAt : ""], ["On LinkedIn", li, "#0a66c2", '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 11v5M8 8v.01M12 16v-5M16 16v-3a2 2 0 00-4 0"/></svg>', `of ${pub.length} published`], ["In the works", prod, "#d99a1e", ICON.edit, "Scripting to ready"], ["Ideas", ideas, "#8a93a8", ICON.bulb, "In the backlog"]];
+  const K = [["Long videos on YouTube", long, "#6c5ce7", ICON.play, ""], ["Shorts on YouTube", sh, "#e4572e", ICON.play, ""], ["YouTube views", views, "#2f7fd8", '<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', statsAt ? "Snapshot " + statsAt : ""], ["On LinkedIn", li, "#0a66c2", '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 11v5M8 8v.01M12 16v-5M16 16v-3a2 2 0 00-4 0"/></svg>', `of ${pub.length} published`], ["On X", xx, "#5b6476", '<svg viewBox="0 0 24 24"><path d="M5 4l14 16M19 4L5 20"/></svg>', `of ${pub.length} published`], ["In the works", prod, "#d99a1e", ICON.edit, "Scripting to ready"], ["Ideas", ideas, "#8a93a8", ICON.bulb, "In the backlog"]];
   $("kpis").innerHTML = K.map(([l, n, c, ic, s]) => `<div class="card kpi"><span class="ic" style="background:${c}1f;color:${c}">${ic}</span><div><b>${n.toLocaleString()}</b><span>${esc(l)}</span>${s ? `<small class="muted">${esc(s)}</small>` : ""}</div></div>`).join("");
   // activity by day
   const dates = pub.map(i => i.ytDate).filter(Boolean).sort();
@@ -321,9 +337,9 @@ function overview() {
   $("top").innerHTML = top.length ? top.map(i => `<span class="t" data-open="${esc(i.id)}">${esc(i.title)}</span><span class="n">${(i.views || 0).toLocaleString()}</span><span class="b"><i style="width:${(i.views || 0) / tm * 100}%"></i></span>`).join("") : `<p class="empty">No view data yet.</p>`;
   const nx = items.filter(i => ["Scripting", "In production", "Ready"].includes(i.status));
   $("next").innerHTML = nx.length ? nx.map(i => `<div class="li" data-open="${esc(i.id)}">${thumb(i)}<div class="tt"><b>${esc(i.title)}</b><span>${esc(i.type)}${i.plannedDate ? " · planned " + fmtDate(i.plannedDate) : ""}${i.duration ? " · " + esc(i.duration) : ""}</span></div>${pill(i.status)}</div>`).join("") : `<p class="empty">Nothing in progress. Move an idea forward in the pipeline.</p>`;
-  const gap = pub.filter(i => i.liStatus !== "Posted");
-  $("liCount").textContent = `${gap.length} of ${pub.length}`;
-  $("liGap").innerHTML = gap.length ? gap.slice(0, 7).map(i => `<div class="li" data-open="${esc(i.id)}">${thumb(i)}<div class="tt"><b>${esc(i.title)}</b><span>On YouTube since ${fmtDate(i.ytDate)}</span></div>${db ? `<button class="btn sm" type="button" data-li="${esc(i.id)}">Mark posted</button>` : ""}</div>`).join("") + (gap.length > 7 ? `<p class="empty">And ${gap.length - 7} more in the library.</p>` : "") : `<p class="empty">Everything published is on LinkedIn too.</p>`;
+  const gap = items.filter(i => i.status === "Published" && !everywhere(i));
+  $("liCount").textContent = `${gap.length} of ${items.filter(i => i.status === "Published").length}`;
+  $("liGap").innerHTML = gap.length ? gap.slice(0, 7).map(i => `<div class="li" data-open="${esc(i.id)}">${thumb(i)}<div class="tt"><b>${esc(i.title)}</b><span>Published ${fmtDate(firstPub(i))}</span>${chips(i, true)}</div></div>`).join("") + (gap.length > 7 ? `<p class="empty">And ${gap.length - 7} more. Filter the library by channel to see them.</p>` : "") : `<p class="empty">Everything published is on every channel.</p>`;
 }
 
 const RANK = { "Ready": 0, "In production": 1, "Scripting": 2, "Published": 3, "Idea": 4 };
@@ -331,28 +347,34 @@ const rank = i => RANK[i.status] ?? 5;
 function library() {
   $("tTabs").innerHTML = TABS.map(([l]) => `<button type="button" data-tab="${esc(l)}" aria-pressed="${tab === l}">${esc(l)}</button>`).join("");
   const q = $("q").value.trim().toLowerCase(), types = TABS.find(t => t[0] === tab)[1];
-  const fy = $("fYt").value, fl = $("fLi").value, so = $("fSort").value;
-  let L = items.filter(i => (!types || types.includes(i.type)) && (!fy || i.ytStatus === fy) && (!fl || i.liStatus === fl) &&
+  const fc = $("fYt").value, so = $("fSort").value;
+  const chOk = i => !fc || (fc === "all" ? everywhere(i) : fc.startsWith("on:") ? i[fc.slice(3) + "Status"] === "Posted" : i[fc.slice(4) + "Status"] !== "Posted");
+  let L = items.filter(i => (!types || types.includes(i.type)) && chOk(i) &&
     (!q || [i.title, i.keywords, i.desc, i.transcript, i.notes].join(" ").toLowerCase().includes(q)));
-  L.sort(so === "views" ? (a, b) => (b.views || 0) - (a.views || 0) : so === "title" ? (a, b) => a.title.localeCompare(b.title) :
+  L.sort(so === "views" ? (a, b) => (b.views || 0) - (a.views || 0) : so === "title" ? (a, b) => a.title.localeCompare(b.title) : so === "titlez" ? (a, b) => b.title.localeCompare(a.title) :
+    so === "pub" ? (a, b) => firstPub(b).localeCompare(firstPub(a)) || rank(a) - rank(b) :
     so === "new" ? (a, b) => String(b.ytDate || b.plannedDate || "").localeCompare(String(a.ytDate || a.plannedDate || "")) || (b.created || 0) - (a.created || 0) :
     (a, b) => rank(a) - rank(b) || String(b.ytDate || b.plannedDate || "").localeCompare(String(a.ytDate || a.plannedDate || "")) || (a.created || 0) - (b.created || 0));
-  $("table").innerHTML = `<div class="tr th"><span>Content</span><span>Stage</span><span>Type</span><span>YouTube</span><span>LinkedIn</span><span style="text-align:end">Views</span></div>` +
+  $("table").innerHTML = `<div class="tr th"><span>Content</span><span>Stage</span><span>Type</span><span>Published</span><span>Channels</span><span style="text-align:end">Views</span></div>` +
     (L.length ? L.map(i => `<div class="tr row" data-open="${esc(i.id)}" tabindex="0" role="button" aria-label="Open ${esc(i.title)}">
       <div class="ti">${thumb(i)}<div><b>${esc(i.title)}</b><span>${esc(i.keywords || i.notes || "No keywords yet")}</span></div></div>
       <div>${pill(i.status)}</div><div class="hideS muted" style="font-size:13px">${esc(i.type)}</div>
-      <div class="plat">${ppill(i.ytStatus)}<span class="muted">${fmtDate(i.ytDate)}</span></div>
-      <div class="plat hideS">${ppill(i.liStatus)}<span class="muted">${fmtDate(i.liDate)}</span></div>
+      <div class="plat">${firstPub(i) ? `<b style="font-size:13px">${fmtDate(firstPub(i))}</b>` : `<span class="muted">Not yet</span>`}</div>
+      <div class="hideS">${chips(i, false)}</div>
       <div class="num hideS">${i.views != null ? (+i.views).toLocaleString() : "–"}</div></div>`).join("") : `<div class="tr"><p class="empty">Nothing matches. Try another filter or search.</p></div>`);
 }
 
 function pipeline() {
-  $("board").innerHTML = STAGES.map(([s, c]) => {
-    const L = items.filter(i => i.status === s).sort((a, b) => String(b.ytDate || "").localeCompare(String(a.ytDate || "")));
-    return `<div class="lane" data-lane="${esc(s)}"><h3><span class="pill" style="background:${c}1f;color:${c}">${esc(s)}</span><em>${L.length}</em></h3>` +
+  const lanes = [...STAGES.slice(0, 4).map(([s, c]) => [s, c, s, "", i => i.status === s]),
+    ["Published", "#1f9d63", "Published: some channels", "Still missing a channel", i => i.status === "Published" && !everywhere(i)],
+    ["Published", "#0e7a4a", "Published: every channel", CH.map(c => c[1]).join(", "), i => i.status === "Published" && everywhere(i)]];
+  $("board").innerHTML = lanes.map(([s, c, label, sub, f]) => {
+    const pubLane = s === "Published";
+    const L = items.filter(f).sort((a, b) => pubLane ? firstPub(b).localeCompare(firstPub(a)) : String(a.plannedDate || "9").localeCompare(String(b.plannedDate || "9")));
+    return `<div class="lane" data-lane="${esc(s)}"><h3><span><span class="pill" style="background:${c}1f;color:${c}">${esc(label)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</span><em>${L.length}</em></h3>` +
       L.map(i => `<div class="kc" draggable="${!!db}" data-drag="${esc(i.id)}" data-open="${esc(i.id)}"><div class="r">${thumb(i)}<span>${esc(i.type)}</span></div><b>${esc(i.title)}</b>
-      <div class="r">${i.ytStatus === "Posted" ? '<span style="color:#e62117">● YouTube</span>' : ""}${i.liStatus === "Posted" ? '<span style="color:#0a66c2">● LinkedIn</span>' : ""}${i.plannedDate && i.status !== "Published" ? `<span>Planned ${fmtDate(i.plannedDate)}</span>` : ""}
-      ${db && s !== "Published" ? `<button class="nx" type="button" data-next="${esc(i.id)}">Next →</button>` : ""}</div></div>`).join("") + `</div>`;
+      ${pubLane ? `<div class="r"><span>Published ${firstPub(i) ? fmtDate(firstPub(i)) : ""}</span></div>${chips(i, true)}` : `<div class="r">${i.plannedDate ? `<span>Planned ${fmtDate(i.plannedDate)}</span>` : ""}
+      ${db ? `<button class="nx" type="button" data-next="${esc(i.id)}">Next →</button>` : ""}</div>`}</div>`).join("") + `</div>`;
   }).join("");
 }
 
@@ -374,10 +396,10 @@ function showItem(id) {
   const media = vid ? `<div class="media${i.type === "Short" ? " s" : ""}"><video controls preload="metadata" src="${esc(blob(i.assetId))}"${i.thumbId && blob(i.thumbId) ? ` poster="${esc(blob(i.thumbId))}"` : ""}></video></div>` :
     safe(i.ytUrl) && i.thumbId && blob(i.thumbId) ? `<a class="media yt" href="${esc(safe(i.ytUrl))}" target="_blank" rel="noopener" aria-label="Watch on YouTube"><img alt="" src="${esc(blob(i.thumbId))}"><span class="btn pri">${ICON.play}Watch on YouTube</span></a>` :
     safe(i.ytUrl) ? `<div class="media"><div style="padding:16px"><p style="margin:0 0 12px;opacity:.8">${esc(i.type)} on YouTube${i.duration ? " · " + esc(i.duration) : ""}</p><a class="btn pri" href="${esc(safe(i.ytUrl))}" target="_blank" rel="noopener">${ICON.play}Watch on YouTube</a>${assets ? `<p style="margin:12px 0 0;font-size:13px;opacity:.7">To play it right here, upload the MP4 with Edit.</p>` : ""}</div></div>` : "";
-  const links = [[i.ytUrl, "YouTube", "#e62117"], [i.liUrl, "LinkedIn", "#0a66c2"], [i.driveUrl, "Drive file", "#1f9d63"]].filter(l => safe(l[0]))
+  const links = [[i.ytUrl, "YouTube", "#e62117"], [i.liUrl, "LinkedIn", "#0a66c2"], [i.xUrl, "X", "#000"], [i.driveUrl, "Drive file", "#1f9d63"]].filter(l => safe(l[0]))
     .map(([u, l]) => `<a class="btn sm" href="${esc(safe(u))}" target="_blank" rel="noopener">${ICON.ext}${l}</a>`).join("") +
     (i.assetId && blob(i.assetId) ? (dl ? `<button class="btn sm pri" type="button" data-dl="${esc(i.id)}">${ICON.down}Download ${vid ? "video" : "file"}</button>` : `<a class="btn sm pri" href="${esc(blob(i.assetId))}" download="${esc(i.fileName || "")}">${ICON.down}Download ${vid ? "video" : "file"}</a>`) : "");
-  const meta = [["YouTube", `${esc(i.ytStatus)}${i.ytDate ? " · " + fmtDate(i.ytDate) : ""}`], ["LinkedIn", `${esc(i.liStatus)}${i.liDate ? " · " + fmtDate(i.liDate) : ""}`]];
+  const meta = [["First published", firstPub(i) ? fmtDate(firstPub(i)) : "Not yet"], ...CH.map(([k, l]) => [l, `${esc(i[k + "Status"])}${i[k + "Date"] ? " · " + fmtDate(i[k + "Date"]) : ""}`])];
   if (i.views != null) meta.push(["Views / likes / comments", `${i.views} / ${i.likes ?? 0} / ${i.comments ?? 0}`]);
   if (i.plannedDate && i.status !== "Published") meta.push(["Planned for", fmtDate(i.plannedDate)]);
   const sec = (t, k, txt) => txt ? `<div><div class="th2"><h3 style="font-size:15px">${t}</h3><button class="btn sm" type="button" data-copytxt="${k}">${ICON.copy}Copy</button></div><div class="txt" style="margin-top:8px">${esc(txt)}</div></div>` : "";
@@ -408,6 +430,10 @@ function form(i) {
     <label class="full">LinkedIn post link<input id="fLiU" type="url" value="${esc(i.liUrl)}" placeholder="https://www.linkedin.com/…"></label>
     <label>Status<select id="fLiS">${opt(PLAT, i.liStatus)}</select></label>
     <label>Date posted<input id="fLiD" type="date" value="${esc(/^\d{4}-/.test(i.liDate) ? i.liDate : "")}"></label>
+    <h4>X</h4>
+    <label class="full">X post link<input id="fXU" type="url" value="${esc(i.xUrl)}" placeholder="https://x.com/…"></label>
+    <label>Status<select id="fXS">${opt(PLAT, i.xStatus)}</select></label>
+    <label>Date posted<input id="fXD" type="date" value="${esc(i.xDate)}"></label>
     <h4>Content</h4>
     <label class="full">Drive link<input id="fDr" type="url" value="${esc(i.driveUrl)}" placeholder="https://drive.google.com/…"></label>
     <label class="full">Keywords / tags <span class="muted" style="font-weight:400">Separate with commas</span><input id="fKw" value="${esc(i.keywords)}"></label>
@@ -429,9 +455,9 @@ async function write(id, data) {
 async function save(old) {
   const v = k => $(k).value.trim();
   const title = v("fTitle"); if (!title) { $("ferr").textContent = "Add a title."; return; }
-  for (const k of ["fYtU", "fLiU", "fDr"]) if (v(k) && !safe(v(k))) { $("ferr").textContent = "Links need to start with https://"; return; }
+  for (const k of ["fYtU", "fLiU", "fXU", "fDr"]) if (v(k) && !safe(v(k))) { $("ferr").textContent = "Links need to start with https://"; return; }
   const data = { ...(old || {}), title, type: v("fType"), status: v("fStage"), plannedDate: v("fPlan"), ytUrl: v("fYtU"), ytStatus: v("fYtS"), ytDate: v("fYtD"),
-    liUrl: v("fLiU"), liStatus: v("fLiS"), liDate: v("fLiD"), driveUrl: v("fDr"), keywords: v("fKw"), desc: $("fDesc").value, transcript: $("fTr").value, notes: v("fNo"), updated: Date.now() };
+    liUrl: v("fLiU"), liStatus: v("fLiS"), liDate: v("fLiD"), xUrl: v("fXU"), xStatus: v("fXS"), xDate: v("fXD"), driveUrl: v("fDr"), keywords: v("fKw"), desc: $("fDesc").value, transcript: $("fTr").value, notes: v("fNo"), updated: Date.now() };
   delete data.url; delete data.date;
   if (!old) data.created = Date.now();
   $("sBtn").disabled = true; $("ferr").textContent = "Saving…";
@@ -452,6 +478,7 @@ document.addEventListener("click", async e => {
   const t = e.target;
   if (t.closest("[data-add]")) { if (db) form(); else $("msg").textContent = "Sign in to claude.ai to add content."; return; }
   const li = t.closest("[data-li]"); if (li) { e.stopPropagation(); const d = new Date(); patch(li.dataset.li, { liStatus: "Posted", liDate: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }); return; }
+  const mk = t.closest("[data-mark]"); if (mk) { e.stopPropagation(); const [id, k] = mk.dataset.mark.split("|"); patch(id, { [k + "Status"]: "Posted", [k + "Date"]: todayStr(), status: "Published" }); return; }
   const nx = t.closest("[data-next]"); if (nx) { e.stopPropagation(); const i = items.find(x => x.id === nx.dataset.next); const k = STAGES.findIndex(s => s[0] === i.status); patch(i.id, { status: STAGES[Math.min(k + 1, 4)][0] }); return; }
   const tb = t.closest("[data-tab]"); if (tb) { tab = tb.dataset.tab; render(); return; }
   const dd = t.closest("[data-dl]");
@@ -480,7 +507,7 @@ $("cYes").onclick = async () => {
 };
 $("dClose").onclick = closeDrawer; $("scrim").onclick = closeDrawer;
 $("q").addEventListener("input", () => { if (view !== "library" && $("q").value) location.hash = "library"; else render(); });
-for (const id of ["fYt", "fLi", "fSort"]) $(id).addEventListener("change", render);
+for (const id of ["fYt", "fSort"]) $(id).addEventListener("change", render);
 $("board").addEventListener("dragstart", e => { const c = e.target.closest("[data-drag]"); if (c) { dragId = c.dataset.drag; e.dataTransfer.effectAllowed = "move"; } });
 $("board").addEventListener("dragover", e => { const l = e.target.closest("[data-lane]"); if (l && dragId) { e.preventDefault(); for (const x of $("board").children) x.classList.toggle("drop", x === l); } });
 $("board").addEventListener("drop", e => { const l = e.target.closest("[data-lane]"); if (l && dragId) { e.preventDefault(); patch(dragId, { status: l.dataset.lane }); } dragId = null; for (const x of $("board").children) x.classList.remove("drop"); });
