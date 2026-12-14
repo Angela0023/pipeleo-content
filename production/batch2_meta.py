@@ -14,7 +14,7 @@ ABOUT = """ABOUT PIPELEO
 
 Pipeleo is a B2B lead generation agency that researches every target company from scratch. We don't buy or share lists. Every match comes with a saved quote and a link to the source, every email address is verified, and every reply is reviewed by a person before your team takes over."""
 
-TAGLINE = "We find your buyers. You take the meetings."
+TAGLINE = "We find your buyers. You take the warm calls."
 
 # scene key -> chapter title, per video
 V = {

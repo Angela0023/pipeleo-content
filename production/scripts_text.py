@@ -42,7 +42,7 @@ A_LONG = [
   "So before your next campaign, ask one question. Who else is emailing these people?",
   "If the answer is everyone, it's time for a different list.",
   "Visit Pipeleo dot com and book a call.",
-  "We find your buyers. You take the meetings.",
+  "We find your buyers. You take the warm calls.",
  ]),
 ]
 
@@ -89,7 +89,7 @@ B_LONG = [
   "At Pipeleo, it's built into every campaign. Authenticated domains, a twenty-one day warm-up, forty sends a day, and verified emails.",
   "Then a person reviews every reply, and hands interested buyers to your team.",
   "Visit Pipeleo dot com and book a call.",
-  "We find your buyers. You take the meetings.",
+  "We find your buyers. You take the warm calls.",
  ]),
 ]
 
@@ -136,7 +136,7 @@ C_LONG = [
   "We agree your buyer rules with you, research every company from live sources with proof of fit, verify every email, warm up every inbox, and review every reply.",
   "And you can follow it all in your own private workspace.",
   "Visit Pipeleo dot com and book a call.",
-  "We find your buyers. You take the meetings.",
+  "We find your buyers. You take the warm calls.",
  ]),
 ]
 
@@ -158,7 +158,7 @@ C_SHORT = [
   "Be careful with guaranteed meeting numbers. A meeting with the wrong company is not a win.",
   "A better promise is transparency. You see every company, every message, and every result.",
   "Visit Pipeleo dot com and book a call.",
-  "We find your buyers. You take the meetings.",
+  "We find your buyers. You take the warm calls.",
 ]
 
 if __name__ == "__main__":
@@ -210,7 +210,7 @@ D_LONG = [
   "Before you send your next cold email, count the beliefs.",
   "If it's more than one, cut until it isn't.",
   "Visit Pipeleo dot com and book a call.",
-  "We find your buyers. You take the meetings.",
+  "We find your buyers. You take the warm calls.",
  ]),
 ]
 D_SHORT_IDX = [0, 1, 2, 4, 5, 6, 7, 11, 12, 13, 14, 15, 22, 23, 24, 25]
@@ -253,7 +253,7 @@ E_LONG = [
   "So here's a question for your own prospect list. Could you show the evidence for every company on it?",
   "If not, you're not prospecting. You're guessing.",
   "Visit Pipeleo dot com and book a call.",
-  "We find your buyers. You take the meetings.",
+  "We find your buyers. You take the warm calls.",
  ]),
 ]
 E_SHORT_IDX = [0, 1, 2, 6, 8, 9, 10, 11, 12, 13, 19, 20, 21, 22]
@@ -295,7 +295,7 @@ F_LONG = [
   "No black box. No waiting without knowing why.",
   "If your last outbound project felt like that, ask your next partner for their first fourteen days, in writing.",
   "Visit Pipeleo dot com and book a call.",
-  "We find your buyers. You take the meetings.",
+  "We find your buyers. You take the warm calls.",
  ]),
 ]
 F_SHORT_IDX = [0, 1, 2, 3, 4, 6, 7, 9, 13, 14, 15, 16, 20, 21]
@@ -336,7 +336,7 @@ G_LONG = [
  ("close", [
   "Either way, decide with the full math, not just the salary.",
   "Visit Pipeleo dot com and book a call.",
-  "We find your buyers. You take the meetings.",
+  "We find your buyers. You take the warm calls.",
  ]),
 ]
 G_SHORT_IDX = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18, 19, 20]
@@ -378,7 +378,7 @@ H_LONG = [
   "Work out your numbers this week. What a customer is worth, and what you can afford to win one.",
   "Then spend like it.",
   "Visit Pipeleo dot com and book a call.",
-  "We find your buyers. You take the meetings.",
+  "We find your buyers. You take the warm calls.",
  ]),
 ]
 H_SHORT_IDX = [0, 1, 2, 3, 5, 7, 8, 9, 10, 14, 15, 16, 20, 21]
@@ -422,7 +422,7 @@ I_LONG = [
   "That's what finding buyers looks like. Not more contacts. Better reasons to reach out.",
   "Want to see five real companies we would target for your IT business?",
   "Visit Pipeleo dot com and book a call.",
-  "We find your buyers. You take the meetings.",
+  "We find your buyers. You take the warm calls.",
  ]),
 ]
 I_SHORT_IDX = [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 20, 21]
@@ -461,7 +461,7 @@ J_LONG = [
  ("close", [
   "A promise you can check is worth more than a number you can't.",
   "Visit Pipeleo dot com and book a call.",
-  "We find your buyers. You take the meetings.",
+  "We find your buyers. You take the warm calls.",
  ]),
 ]
 J_SHORT_IDX = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 18, 19, 20]

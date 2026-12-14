@@ -284,10 +284,10 @@ class Film:
             text(ctx, "PIPELEO.COM", Wd / 2, yy, 70 * fs, "brand", "Montserrat", True, "c", ka)
             kb = ease((t - self.endcard_t - 2.4) / 0.8)
             if self.fmt == "long":
-                text(ctx, "We find your buyers. You take the meetings.", Wd / 2, yy + 100, 54, "chalk", HAND, True, "c", kb)
+                text(ctx, "We find your buyers. You take the warm calls.", Wd / 2, yy + 100, 54, "chalk", HAND, True, "c", kb)
             else:
                 text(ctx, "We find your buyers.", Wd / 2, yy + 120, 62, "chalk", HAND, True, "c", kb)
-                text(ctx, "You take the meetings.", Wd / 2, yy + 200, 62, "chalk", HAND, True, "c", kb)
+                text(ctx, "You take the warm calls.", Wd / 2, yy + 200, 62, "chalk", HAND, True, "c", kb)
 
     def logo_aspect(self):
         if self.logo is None: return 0.3

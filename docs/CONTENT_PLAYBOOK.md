@@ -23,7 +23,7 @@ Each long video ships as: `Name.mp4` (master with soft subtitles), `Name_subtitl
 
 ## 3. Script rules
 
-- **Structure:** Hook (3 sentences) -> the problem -> the idea, step by step -> how Pipeleo does it (1 to 3 sentences) -> a takeaway the viewer can do this week -> "Visit Pipeleo dot com and book a call." -> "We find your buyers. You take the meetings."
+- **Structure:** Hook (3 sentences) -> the problem -> the idea, step by step -> how Pipeleo does it (1 to 3 sentences) -> a takeaway the viewer can do this week -> "Visit Pipeleo dot com and book a call." -> "We find your buyers. You take the warm calls."
 - **Hook:** open a loop in the first 10 seconds (a question, a surprising claim, a familiar pain). Don't answer it until later.
 - **Sentences:** short, spoken English, one idea each. Each sentence becomes one caption and one animation beat, so write for pictures.
 - **Facts:** only claims from `PIPELEO.md`. Benchmarks need a named public source, shown on screen and in the description.
@@ -77,7 +77,7 @@ Pipeleo is a B2B lead generation agency that researches every target company fro
 🔗 LinkedIn: https://www.linkedin.com/company/pipeleo/
 📩 Email: chris@pipeleo.com
 
-We find your buyers. You take the meetings.
+We find your buyers. You take the warm calls.
 
 💬 <one question that invites a comment>
 

@@ -218,7 +218,7 @@ SHORT_SCENES = [
     ("s4", ["Three. What exactly are you promising?",
             "Be careful with guaranteed meeting numbers. A meeting with the wrong company is not a win.",
             "A better promise is transparency. You see every company, every message, and every result."]),
-    ("s5", ["Visit Pipeleo dot com and book a call.", "We find your buyers. You take the meetings."]),
+    ("s5", ["Visit Pipeleo dot com and book a call.", "We find your buyers. You take the warm calls."]),
 ]
 
 BS(0)(B.reg[0][0])

@@ -8,8 +8,7 @@ Last checked against pipeleo.com: 14 Dec 2026.
 
 - **Name:** Pipeleo (spoken "Pipe-Leo"). Website: https://pipeleo.com
 - **What we are:** a B2B lead generation agency. We research target companies from scratch, verify contacts, run careful cold email and pass interested buyers to the client's team.
-- **Tagline (videos and descriptions):** "We find your buyers. You take the meetings."
-  - Note: the website headline currently reads "We find your buyers. You take the warm calls." Pick one wording and use it everywhere. Until decided, videos use "meetings".
+- **Tagline (everywhere):** "We find your buyers. You take the warm calls." (Same as the website headline. Decided 14 Dec 2026. Never "You take the meetings".)
 - **Main CTA:** "Book a short call" (https://pipeleo.com/contact). In videos: "Visit Pipeleo dot com and book a call."
 - **Client sign-in:** https://app.pipeleo.com/login
 - **LinkedIn:** https://www.linkedin.com/company/pipeleo/
