@@ -154,15 +154,15 @@ def _(c):
         ctx.set_source_rgba(*col("chalk", a)); ctx.set_line_width(9)
         ctx.move_to(960, 660); ctx.line_to(960 + 160 * math.cos(ang), 660 + 160 * math.sin(ang)); ctx.stroke()
     c.fn(needle, delay=0.5, dur=0.1, z=3)
-    c.text("40 EMAILS A DAY", 960, 820, 64, "amber", delay=0.8)
+    c.text("FIFTEEN EMAILS A DAY PER INBOX", 960, 820, 60, "amber", delay=0.8)
 
 @B(19, clear=True)
 def _(c):
     c.shape(A.inbox(300, 210, label=None), 600, 620, 1.0)
-    c.text("40", 600, 360, 110, "green", delay=c.d * 0.3)
+    c.text("A FEW", 600, 360, 100, "green", delay=c.d * 0.3)
     c.text("REACH THE INBOX", 600, 790, 42, "green", delay=c.d * 0.35)
     c.shape(A.tray_spam(300, 210), 1320, 620, 1.0, delay=c.d * 0.5)
-    c.text("400", 1320, 360, 110, "red", delay=c.d * 0.6)
+    c.text("HUNDREDS", 1320, 360, 100, "red", delay=c.d * 0.6)
     c.text("LAND IN SPAM", 1320, 790, 42, "red", delay=c.d * 0.65)
     c.text(">", 960, 560, 140, "amber", delay=c.d * 0.8)
 
@@ -217,11 +217,12 @@ def _(c):
     head(c, "BUILT INTO EVERY PIPELEO CAMPAIGN", size=64)
     cal, _ = A.calendar(21)
     env = A.envelope()
-    items = [(A.shield(110), "AUTHENTICATED"), (cal, "21-DAY WARM-UP"), (A.gauge(110), "40 A DAY"), (env, "VERIFIED EMAILS")]
+    items = [(A.shield(110), "AUTHENTICATED"), (cal, "21-DAY WARM-UP"), (A.gauge(110), "FIFTEEN A DAY\nPER INBOX"), (env, "VERIFIED EMAILS")]
     for i, (sh, lab) in enumerate(items):
         x = 420 + i * 360
         c.shape(sh, x, 520, 0.7 if i == 1 else 1.0, delay=0.8 + i * (c.d - 1.4) / 4)
-        c.text(lab, x, 720, 38, "chalk", delay=1.0 + i * (c.d - 1.4) / 4)
+        for j, ln in enumerate(lab.split("\n")):
+            c.text(ln, x, 720 + j * 46, 38, "chalk", delay=1.0 + i * (c.d - 1.4) / 4)
     c.shape(A.check(40), 1560, 460, 1.0, delay=c.d * 0.9)
 
 @B(27, clear=True)

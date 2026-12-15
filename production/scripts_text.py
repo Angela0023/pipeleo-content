@@ -74,8 +74,8 @@ B_LONG = [
  ]),
  ("volume", [
   "Third, volume.",
-  "We cap sending at forty emails a day.",
-  "That might sound small. But forty relevant emails that reach the inbox are worth more than four hundred that land in spam.",
+  "We cap every inbox at fifteen emails a day, and add inboxes for more volume.",
+  "That might sound small. But a few relevant emails that reach the inbox are worth more than hundreds that land in spam.",
   "Slow, steady sending protects your domain, and your brand.",
  ]),
  ("data", [
@@ -86,7 +86,7 @@ B_LONG = [
  ]),
  ("close", [
   "None of this shows up in a campaign report. But it decides whether your campaign has a chance at all.",
-  "At Pipeleo, it's built into every campaign. Authenticated domains, a twenty-one day warm-up, forty sends a day, and verified emails.",
+  "At Pipeleo, it's built into every campaign. Authenticated domains, a twenty-one day warm-up, fifteen sends a day per inbox, and verified emails.",
   "Then a person reviews every reply, and hands interested buyers to your team.",
   "Visit Pipeleo dot com and book a call.",
   "We find your buyers. You take the warm calls.",
@@ -284,7 +284,7 @@ F_LONG = [
  ]),
  ("day14", [
   "Day fourteen. Warmed sends go live.",
-  "Never more than forty emails a day, each one written from the evidence we found.",
+  "Never more than fifteen emails a day from each inbox, each one written from the evidence we found.",
  ]),
  ("replies", [
   "After that, a person reads every reply first.",
@@ -446,7 +446,7 @@ J_LONG = [
   "So here's what we promise instead.",
   "First, rules you approve. You decide who counts as a good fit, before we search.",
   "Second, proof you can check. Every company comes with a saved quote and a link to the source.",
-  "Third, careful sending. Authenticated domains, warmed inboxes, and never more than forty emails a day.",
+  "Third, careful sending. Authenticated domains, warmed inboxes, and never more than fifteen emails a day from each inbox.",
   "Fourth, every reply read by a person, and every interested buyer passed straight to your team.",
   "And fifth, nothing hidden. Your companies, proof and replies stay yours, in your own workspace, with a CSV export.",
  ]),

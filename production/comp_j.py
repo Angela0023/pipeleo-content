@@ -61,7 +61,7 @@ def _(c): item(c, 1, "RULES YOU APPROVE", A.check(60))
 def _(c): item(c, 2, "PROOF YOU CAN CHECK", A.chain(), 0.8)
 
 @B(11)
-def _(c): item(c, 3, "CAREFUL SENDING (MAX 40/DAY)", A.shield(70))
+def _(c): item(c, 3, "CAREFUL SENDING, CAPPED PER INBOX", A.shield(70))
 
 @B(12)
 def _(c): item(c, 4, "EVERY REPLY READ BY A PERSON", A.say("Interested", 26, fill="green", tc="bg"))

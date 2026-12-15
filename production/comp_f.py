@@ -89,7 +89,7 @@ def _(c):
 
 @B(14)
 def _(c):
-    c.shape(A.badge("MAX 40 / DAY", c="amber", fill="amber", size=44, w=380), 1200, 820, 1.0, delay=0.2, pop=True)
+    c.shape(A.badge("MAX FIFTEEN A DAY PER INBOX", c="amber", fill="amber", size=40, w=600), 1010, 820, 1.0, delay=0.2, pop=True)
 
 @B(15, clear=True)
 def _(c):

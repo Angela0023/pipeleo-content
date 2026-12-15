@@ -129,9 +129,16 @@ Setup: Python 3, `cairocffi`, `numpy`, `Pillow`, `kokoro-onnx` (model `kokoro.on
 
 - Hub: https://pipeleo-content.pages.dev (and the claude.ai artifact "Pipeleo Content").
 - Statuses: Idea -> Scripting -> In production -> Ready -> Published.
-- **Approval:** Angela reviews each Ready item in the hub (open the item on the claude.ai page) and clicks **Approve for YouTube**. That sets `approved` (timestamp) on the item. The next time Angela messages Claude, Claude reads the approved items (artifact db, collection `items`) and uploads them through vidIQ as private videos scheduled for their `plannedDate` at 17:00 CET. Unapproved items are never uploaded. vidIQ drafts already prepared are listed in `production/yt_schedule.json` (postId + revision per item). Upload at most ~5 videos to YouTube per day (daily upload cap).
-- When publishing, open the item, set status Published, choose the channel (YouTube, LinkedIn, X), paste the link and pick the date. Saving on the site needs the team password (Cloudflare secret `EDIT_PASSWORD`, KV binding `CONTENT`).
-- A scheduled task refreshes YouTube stats from vidIQ every night at about 2:33 CET and updates `library.json` here.
+- **Approval:** Angela reviews each Ready item in the hub (open the item on the claude.ai page) and clicks **Approve for YouTube**. That sets `approved` (timestamp) on the item. The next time Angela messages Claude, Claude reads the approved items (artifact db, collection `items`) and uploads them through vidIQ as private videos scheduled for their `plannedDate` at 17:00 CET. Unapproved items are never uploaded. vidIQ drafts already prepared are listed in `production/yt_schedule.json` (postId + revision per item). The free vidIQ plan allows 3 YouTube uploads a day.
+- **YouTube upload settings (hard rules, every video):**
+  - Category: **People & Blogs** by default. Use another category (e.g. Education) only when the video clearly doesn't fit People & Blogs. If Education is used, also fill in its **Type** and **Problems** sections in YouTube Studio.
+  - Audience: **No, it's not made for kids.**
+  - Paid promotion: **No.**
+  - AI use (altered or synthetic content): **No.**
+  - Video language, and title and description language: **English.**
+  - vidIQ can set category, title, description, tags, thumbnail, privacy and publish time only. Audience, paid promotion, AI use, languages and the Education Type/Problems have to be set in YouTube Studio (or as channel upload defaults), so check them after every upload.
+- When publishing, open the item and click **Mark as published**: tick every channel it is on (YouTube, LinkedIn, X), each with its own date and an optional link. Saving on the site needs the team password (Cloudflare secret `EDIT_PASSWORD`, KV binding `CONTENT`).
+- A scheduled task runs every night at about 2:33 CET: it moves videos that went live to Published (free vidIQ status check) and, on Mondays only, refreshes views and likes (5 vidIQ credits). It updates `library.json` here and on the claude.ai page.
 - Data model (`library.json` items): id, title, type (Long video / Short / LinkedIn post / Script / Idea / Other), status, ytUrl, ytStatus, ytDate, liUrl, liStatus, liDate, xUrl, xStatus, xDate, driveUrl, plannedDate, keywords, desc, transcript, notes, views, likes, comments, duration, assetId, assetType, thumbId, fileName, created.
 
 ## 10. Series

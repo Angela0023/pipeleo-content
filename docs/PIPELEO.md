@@ -21,7 +21,7 @@ Last checked against pipeleo.com: 14 Dec 2026.
 2. **Search live sources.** Live company websites, public directories and business maps. Zero bought lists.
 3. **Proof for every match.** For each company we save a quote and a live link showing why it fits. Borderline companies go to the client for a yes or no.
 4. **Find and verify the buyer.** We find the decision-maker and check the address on the mail server. Labels: Proven, Likely, Accept-all, Unknown, Bad. Bad addresses are never sent to.
-5. **Careful sending.** SPF, DKIM and DMARC checked, each inbox warmed for 21 days, at most 40 emails a day per inbox.
+5. **Careful sending.** SPF, DKIM and DMARC checked, each inbox warmed for 21 days, at most 15 emails a day per inbox (mailbox). Total daily volume depends on how many inboxes and domains a campaign uses: more volume comes from more inboxes, never from pushing one inbox harder. Never say "40 a day" or give a flat daily total.
 6. **A person reads every reply first.** Opt-outs are stopped immediately. Warm buyers go to the client's team.
 
 ## Timeline
@@ -42,7 +42,7 @@ Last checked against pipeleo.com: 14 Dec 2026.
 
 ## Claims we can and cannot make
 
-Allowed (all on the website): no bought or shared lists; proof (quote + link) for every company; buyer rules approved by the client; borderline companies go to the client; mail-server verification and the 5 labels; SPF/DKIM/DMARC; 21-day warm-up; max 40 emails a day; a person reads every reply; opt-outs stopped immediately; private workspace; CSV export; the Day 1 / Day 5 / Day 14 timeline.
+Allowed (all on the website): no bought or shared lists; proof (quote + link) for every company; buyer rules approved by the client; borderline companies go to the client; mail-server verification and the 5 labels; SPF/DKIM/DMARC; 21-day warm-up; max 15 emails a day per inbox; a person reads every reply; opt-outs stopped immediately; private workspace; CSV export; the Day 1 / Day 5 / Day 14 timeline.
 
 Not allowed (not on the website, never invent):
 - Prices, packages or "pay per meeting" offers.
