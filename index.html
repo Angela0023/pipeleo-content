@@ -208,6 +208,10 @@ main{padding:26px clamp(16px,3vw,36px) 60px;display:flex;flex-direction:column;g
 .kc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:grab;display:flex;flex-direction:column;gap:8px}
 .kc b{font-size:14px;font-weight:600;line-height:1.3}
 .kc .r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--soft)}
+.kc .ap{border:0;background:var(--gr);color:#fff;border-radius:7px;min-height:28px;padding:0 10px;font-size:12px;font-weight:700;cursor:pointer}
+.kc .apd,.apbox .apd{display:inline-flex;align-items:center;gap:4px;background:#1f9d631f;color:#1f9d63;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700}
+.apbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.apbox p{margin:0;flex:1 1 220px;font-size:13px;color:var(--soft)}
 .kc .nx{margin-inline-start:auto;border:1px solid var(--line);background:none;border-radius:7px;min-height:28px;padding:0 8px;font-size:12px;font-weight:600}
 </style>
 <section id="v-pipeline" class="view" hidden>
@@ -431,6 +435,7 @@ function pipeline() {
     return `<div class="lane" data-lane="${esc(s)}"><h3><span><span class="pill" style="background:${c}1f;color:${c}">${esc(label)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</span><em>${L.length}</em></h3>` +
       L.map(i => `<div class="kc" draggable="${edit}" data-drag="${esc(i.id)}" data-open="${esc(i.id)}"><div class="r">${thumb(i)}<span>${esc(i.type)}</span></div><b>${esc(i.title)}</b>
       ${pubLane ? `<div class="r"><span>Published ${firstPub(i) ? fmtDate(firstPub(i)) : ""}</span></div>${chips(i, true)}` : `<div class="r">${i.plannedDate ? `<span>Planned ${fmtDate(i.plannedDate)}</span>` : ""}
+      ${s === "Ready" ? (i.approved ? `<span class="apd">✓ Approved</span>` : edit ? `<button class="ap" type="button" data-approve="${esc(i.id)}">Approve</button>` : "") : ""}
       ${edit ? `<button class="nx" type="button" data-next="${esc(i.id)}">Next →</button>` : ""}</div>${s === "Ready" ? chips(i, true) : ""}`}</div>`).join("") + `</div>`;
   }).join("");
 }
@@ -496,7 +501,8 @@ function showItem(id) {
   if (i.views != null) meta.push(["Views / likes / comments", `${i.views} / ${i.likes ?? 0} / ${i.comments ?? 0}`]);
   if (i.plannedDate && i.status !== "Published") meta.push(["Planned for", fmtDate(i.plannedDate)]);
   const sec = (t, k, txt) => txt ? `<div><div class="th2"><h3 style="font-size:15px">${t}</h3><button class="btn sm" type="button" data-copytxt="${k}">${ICON.copy}Copy</button></div><div class="txt" style="margin-top:8px">${esc(txt)}</div></div>` : "";
-  $("dBody").innerHTML = media + (links ? `<div class="qlinks">${links}</div>` : "") + `<div><h3 style="font-size:15px;margin-bottom:8px">Channels</h3>${chips(i, true)}</div>` + `<div class="meta">${meta.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("")}</div>` +
+  $("dBody").innerHTML = media + (links ? `<div class="qlinks">${links}</div>` : "") + (i.status === "Ready" ? `<div class="apbox">${i.approved ? `<span class="apd">✓ Approved ${fmtDate(String(i.approved).slice(0, 10))}</span><p>Claude uploads approved videos to YouTube, scheduled for their planned date, the next time you message it.</p>${edit ? `<button class="btn sm" type="button" data-unapprove="${esc(i.id)}">Undo approval</button>` : ""}` : `<p>Reviewed the video, title, description and tags? Approve it, and Claude schedules it on YouTube${i.plannedDate ? " for " + fmtDate(i.plannedDate) : ""} the next time you message it.</p>${edit ? `<button class="btn sm pri" type="button" data-approve="${esc(i.id)}" style="background:var(--gr);border-color:var(--gr)">Approve for YouTube</button>` : `<p>Sign in to approve.</p>`}`}</div>` : "") +
+    `<div><h3 style="font-size:15px;margin-bottom:8px">Channels</h3>${chips(i, true)}</div>` + `<div class="meta">${meta.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("")}</div>` +
     (i.keywords ? `<div class="th2"><h3 style="font-size:15px">Keywords / tags</h3><button class="btn sm" type="button" data-copytxt="keywords">${ICON.copy}Copy</button></div><div style="display:flex;flex-wrap:wrap;gap:6px">${i.keywords.split(",").map(k => k.trim()).filter(Boolean).map(k => `<span class="pill" style="background:var(--chip);color:var(--soft)">${esc(k)}</span>`).join("")}</div>` : "") +
     (i.notes ? `<div class="txt" style="border-left:4px solid var(--am)"><b>Notes: </b>${esc(i.notes)}</div>` : "") +
     sec("Description", "desc", i.desc) + sec("Transcript", "transcript", i.transcript) +
@@ -595,6 +601,8 @@ document.addEventListener("click", async e => {
   const pb = t.closest("[data-pub]"); if (pb) { e.stopPropagation(); const [id, k] = pb.dataset.pub.split("|"); pubDialog(id, k); return; }
   const li = t.closest("[data-li]"); if (li) { e.stopPropagation(); const d = new Date(); patch(li.dataset.li, { liStatus: "Posted", liDate: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }); return; }
   const mk = t.closest("[data-mark]"); if (mk) { e.stopPropagation(); const [id, k] = mk.dataset.mark.split("|"); patch(id, { [k + "Status"]: "Posted", [k + "Date"]: todayStr(), status: "Published" }); return; }
+  const ap = t.closest("[data-approve]"); if (ap) { e.stopPropagation(); patch(ap.dataset.approve, { approved: new Date().toISOString() }); return; }
+  const ua = t.closest("[data-unapprove]"); if (ua) { e.stopPropagation(); patch(ua.dataset.unapprove, { approved: "" }); return; }
   const nx = t.closest("[data-next]"); if (nx) { e.stopPropagation(); const i = items.find(x => x.id === nx.dataset.next); const k = STAGES.findIndex(s => s[0] === i.status); patch(i.id, { status: STAGES[Math.min(k + 1, 4)][0] }); return; }
   const hc = t.closest("[data-col]"); if (hc) { if (popCol === hc.dataset.col) closePop(); else openPop(hc.dataset.col, hc); return; }
   if (t.closest("#clearF")) { for (const k in colF) colF[k] = null; colSort = null; render(); return; }
