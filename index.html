@@ -271,15 +271,20 @@ main{padding:26px clamp(16px,3vw,36px) 60px;display:flex;flex-direction:column;g
 .dlgx h3{font-size:18px;margin-bottom:4px}
 .dlgx label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;margin-top:12px}
 .dlgx input,.dlgx select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 11px;font-size:16px;font-weight:400;min-height:42px}
+.dlgx .pch{display:grid;grid-template-columns:120px 160px 1fr;gap:8px;align-items:center;margin-top:12px}
+.dlgx .pch label.pck{flex-direction:row;align-items:center;gap:8px;margin:0;font-size:15px}
+.dlgx .pch label.pck input{min-height:0;width:20px;height:20px;padding:0;accent-color:var(--gr)}
+.dlgx .pch input[type=date],.dlgx .pch input[type=url]{min-height:40px;font-size:15px;width:100%;box-sizing:border-box}
+.dlgx .pch.off input[type=date],.dlgx .pch.off input[type=url]{opacity:.45}
+@media (max-width:560px){.dlgx .pch{grid-template-columns:1fr 1fr}.dlgx .pch input[type=url]{grid-column:1/-1}}
 .dlgx .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 </style>
 <div class="dlgx" id="pdlg" role="dialog" aria-modal="true" aria-labelledby="pH">
-  <h3 id="pH">Publish to a channel</h3><p class="muted" id="pTitle" style="margin:0;font-size:14px"></p>
-  <label>Channel<select id="pCh"></select></label>
-  <label>Link to the post<input id="pUrl" type="url" placeholder="https://…"></label>
-  <label>Date published<input id="pDate" type="date"></label>
+  <h3 id="pH">Where is it published?</h3><p class="muted" id="pTitle" style="margin:0;font-size:14px"></p>
+  <p class="muted" style="margin:10px 0 0;font-size:13px">Tick every channel it's on and pick the date it went live there. The link is optional.</p>
+  <div id="pRows"></div>
   <p class="ferr" id="pErr"></p>
-  <div class="row"><button class="btn" type="button" id="pUn" style="margin-inline-end:auto;color:#c2410c">Not published here</button><button class="btn" type="button" id="pNo">Cancel</button><button class="btn pri" type="button" id="pSave">Mark as published</button></div>
+  <div class="row"><button class="btn" type="button" id="pNo">Cancel</button><button class="btn pri" type="button" id="pSave">Save</button></div>
 </div>
 <div class="dlgx" id="kdlg" role="dialog" aria-modal="true" aria-labelledby="kH">
   <h3 id="kH">Team password</h3><p class="muted" id="kMsg" style="margin:0;font-size:14px"></p>
@@ -507,7 +512,7 @@ function showItem(id) {
     (i.notes ? `<div class="txt" style="border-left:4px solid var(--am)"><b>Notes: </b>${esc(i.notes)}</div>` : "") +
     sec("Description", "desc", i.desc) + sec("Transcript", "transcript", i.transcript) +
     (!i.desc && !i.transcript && !i.notes ? `<p class="empty">No description or transcript yet.${edit ? " Use Edit to add them." : ""}</p>` : "");
-  $("dFoot").innerHTML = edit ? `<button class="btn pri" type="button" data-pub="${esc(i.id)}|">${ICON.play}Publish to a channel</button><button class="btn" type="button" id="eBtn">${ICON.edit}Edit</button><select id="mv" aria-label="Move to stage" class="btn" style="padding:0 10px">${STAGES.map(([s]) => `<option ${s === i.status ? "selected" : ""}>${esc(s)}</option>`).join("")}</select><button class="btn del" type="button" id="xBtn">Delete</button>` : (MEDIA ? `<span class="muted">Editing isn't switched on for this site yet.</span>` : `<span class="muted">Sign in to claude.ai to edit.</span>`);
+  $("dFoot").innerHTML = edit ? `<button class="btn pri" type="button" data-pub="${esc(i.id)}|">${ICON.play}Mark as published</button><button class="btn" type="button" id="eBtn">${ICON.edit}Edit</button><select id="mv" aria-label="Move to stage" class="btn" style="padding:0 10px">${STAGES.map(([s]) => `<option ${s === i.status ? "selected" : ""}>${esc(s)}</option>`).join("")}</select><button class="btn del" type="button" id="xBtn">Delete</button>` : (MEDIA ? `<span class="muted">Editing isn't switched on for this site yet.</span>` : `<span class="muted">Sign in to claude.ai to edit.</span>`);
   openDrawer();
 }
 
@@ -628,35 +633,41 @@ document.addEventListener("keydown", e => {
 let pubId = null;
 function pubDialog(id, k) {
   const i = items.find(x => x.id === id); if (!i) return; pubId = id;
-  k = k || (CH.find(([c]) => i[c + "Status"] !== "Posted") || CH[0])[0];
   $("pTitle").textContent = i.title;
-  $("pCh").innerHTML = CH.map(([c, l]) => `<option value="${c}" ${c === k ? "selected" : ""}>${l}${i[c + "Status"] === "Posted" ? " (published)" : ""}</option>`).join("");
-  fillPub(); $("pErr").textContent = "";
-  $("pdlg").style.display = "block"; $("cScrim").classList.add("open"); $("pCh").focus();
-}
-function fillPub() {
-  const i = items.find(x => x.id === pubId), k = $("pCh").value, posted = i[k + "Status"] === "Posted";
-  $("pUrl").value = i[k + "Url"] || ""; $("pDate").value = /^\d{4}-/.test(i[k + "Date"] || "") ? i[k + "Date"] : todayStr();
-  $("pUn").style.display = posted ? "" : "none"; $("pSave").textContent = posted ? "Save changes" : "Mark as published";
+  $("pRows").innerHTML = CH.map(([c, l]) => {
+    const on = i[c + "Status"] === "Posted" || c === k, d = /^\d{4}-/.test(i[c + "Date"] || "") ? i[c + "Date"] : (c === k ? todayStr() : "");
+    return `<div class="pch${on ? "" : " off"}" data-c="${c}"><label class="pck"><input type="checkbox" id="pc-${c}" ${on ? "checked" : ""}>${l}</label><input type="date" id="pd-${c}" value="${esc(d)}" aria-label="${l}: date published"><input type="url" id="pu-${c}" value="${esc(i[c + "Url"] || "")}" placeholder="Link (optional)" aria-label="${l}: link to the post"></div>`;
+  }).join("");
+  $("pErr").textContent = "";
+  $("pdlg").style.display = "block"; $("cScrim").classList.add("open");
+  ($("pc-" + (k || "yt")) || $("pRows").querySelector("input")).focus();
 }
 function hidePub() { $("pdlg").style.display = "none"; $("cScrim").classList.remove("open"); pubId = null; }
-$("pCh").addEventListener("change", fillPub);
+$("pRows").addEventListener("change", e => {
+  const row = e.target.closest(".pch"); if (!row) return; const c = row.dataset.c, cb = $("pc-" + c);
+  if (e.target === cb) { if (cb.checked && !$("pd-" + c).value) $("pd-" + c).value = todayStr(); }
+  else if (e.target.value) cb.checked = true;
+  row.classList.toggle("off", !cb.checked);
+});
+$("pRows").addEventListener("input", e => { const row = e.target.closest(".pch"); if (row && e.target.type === "url" && e.target.value) { $("pc-" + row.dataset.c).checked = true; row.classList.remove("off"); } });
 $("pNo").onclick = hidePub;
 $("pSave").onclick = async () => {
-  const k = $("pCh").value, url = $("pUrl").value.trim(), d = $("pDate").value;
-  if (url && !safe(url)) { $("pErr").textContent = "The link needs to start with https://"; return; }
-  if (!d) { $("pErr").textContent = "Pick the date it was published."; return; }
+  const id = pubId, i = items.find(x => x.id === id); if (!i) return;
+  const doc = { ...i, updated: Date.now() }; let any = false;
+  for (const [c, l] of CH) {
+    const on = $("pc-" + c).checked, d = $("pd-" + c).value, url = $("pu-" + c).value.trim();
+    if (on) {
+      if (!d) { $("pErr").textContent = `Pick the date it went live on ${l}.`; return; }
+      if (url && !safe(url)) { $("pErr").textContent = `The ${l} link needs to start with https://`; return; }
+      Object.assign(doc, { [c + "Status"]: "Posted", [c + "Date"]: d, [c + "Url"]: url }); any = true;
+    } else if (i[c + "Status"] === "Posted") Object.assign(doc, { [c + "Status"]: "Not posted", [c + "Date"]: "", [c + "Url"]: "" });
+  }
+  doc.status = any ? "Published" : (i.status === "Published" ? "Ready" : i.status);
+  if (any) doc.plannedDate = i.plannedDate && i.status !== "Published" ? "" : i.plannedDate;
   $("pErr").textContent = "Saving…"; $("pSave").disabled = true;
-  const id = pubId;
-  try { const i = items.find(x => x.id === id); await write(id, { ...i, [k + "Url"]: url, [k + "Status"]: "Posted", [k + "Date"]: d, status: "Published", updated: Date.now() }); hidePub(); }
+  try { await write(id, doc); hidePub(); }
   catch (e) { $("pErr").textContent = "Couldn't save: " + (e && e.message || "please try again."); }
   $("pSave").disabled = false;
-};
-$("pUn").onclick = async () => {
-  const k = $("pCh").value, id = pubId, i = items.find(x => x.id === id);
-  const rest = CH.filter(([c]) => c !== k && i[c + "Status"] === "Posted").length;
-  try { await write(id, { ...i, [k + "Status"]: "Not posted", [k + "Date"]: "", status: rest ? i.status : "Ready", updated: Date.now() }); hidePub(); }
-  catch (e) { $("pErr").textContent = "Couldn't save: " + (e && e.message || "please try again."); }
 };
 function hideConfirm() { $("confirm").style.display = "none"; $("cScrim").classList.remove("open"); deleting = null; }
 $("cNo").onclick = hideConfirm;
