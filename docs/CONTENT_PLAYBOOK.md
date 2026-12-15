@@ -128,7 +128,7 @@ Setup: Python 3, `cairocffi`, `numpy`, `Pillow`, `kokoro-onnx` (model `kokoro.on
 ## 9. Publishing workflow and the hub
 
 - Hub: https://pipeleo-content.pages.dev (and the claude.ai artifact "Pipeleo Content").
-- Statuses: Idea -> Scripting -> In production -> Ready -> Published.
+- Statuses: Idea -> Scripting -> In production -> Ready -> Approved -> Published. Clicking **Approve** sets status Approved and the `approved` timestamp; Claude uploads Approved videos (scheduled for their planned date) the next time Angela messages it.
 - **Approval:** Angela reviews each Ready item in the hub (open the item on the claude.ai page) and clicks **Approve for YouTube**. That sets `approved` (timestamp) on the item. The next time Angela messages Claude, Claude reads the approved items (artifact db, collection `items`) and uploads them through vidIQ as private videos scheduled for their `plannedDate` at 17:00 CET. Unapproved items are never uploaded. vidIQ drafts already prepared are listed in `production/yt_schedule.json` (postId + revision per item). The free vidIQ plan allows 3 YouTube uploads a day.
 - **YouTube upload settings (hard rules, every video):**
   - Category: **People & Blogs** by default. Use another category (e.g. Education) only when the video clearly doesn't fit People & Blogs. If Education is used, also fill in its **Type** and **Problems** sections in YouTube Studio.

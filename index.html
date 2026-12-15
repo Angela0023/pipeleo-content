@@ -295,7 +295,7 @@ main{padding:26px clamp(16px,3vw,36px) 60px;display:flex;flex-direction:column;g
 <script>
 {
 const TYPES = ["Long video", "Short", "LinkedIn post", "Script", "Idea", "Other"];
-const STAGES = [["Idea", "#8a93a8"], ["Scripting", "#d99a1e"], ["In production", "#2f7fd8"], ["Ready", "#6c5ce7"], ["Published", "#1f9d63"]];
+const STAGES = [["Idea", "#8a93a8"], ["Scripting", "#d99a1e"], ["In production", "#2f7fd8"], ["Ready", "#6c5ce7"], ["Approved", "#0e9f9a"], ["Published", "#1f9d63"]];
 const PLAT = ["Not posted", "Scheduled", "Posted"];
 const CH = [["yt", "YouTube"], ["li", "LinkedIn"], ["x", "X"]];
 const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -344,6 +344,7 @@ function norm(raw, id) {
   if (!i.driveUrl && i.url && !/youtu/.test(i.url)) i.driveUrl = i.url;
   if (!i.plannedDate && i.date && !i.ytDate) i.plannedDate = i.date;
   if (!TYPES.includes(i.type)) i.type = "Other";
+  if (i.approved && i.status === "Ready") i.status = "Approved";
   return i;
 }
 function merge() {
@@ -371,7 +372,7 @@ function overview() {
   const long = pub.filter(i => i.type === "Long video").length, sh = pub.filter(i => i.type === "Short").length;
   const views = pub.reduce((a, i) => a + (+i.views || 0), 0);
   const li = items.filter(i => i.liStatus === "Posted").length, xx = items.filter(i => i.xStatus === "Posted").length;
-  const prod = items.filter(i => ["Scripting", "In production", "Ready"].includes(i.status)).length;
+  const prod = items.filter(i => ["Scripting", "In production", "Ready", "Approved"].includes(i.status)).length;
   const ideas = items.filter(i => i.status === "Idea").length;
   const K = [["Long videos on YouTube", long, "#6c5ce7", ICON.play, ""], ["Shorts on YouTube", sh, "#e4572e", ICON.play, ""], ["YouTube views", views, "#2f7fd8", '<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', statsAt ? "Snapshot " + statsAt : ""], ["On LinkedIn", li, "#0a66c2", '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 11v5M8 8v.01M12 16v-5M16 16v-3a2 2 0 00-4 0"/></svg>', `of ${pub.length} published`], ["On X", xx, "#5b6476", '<svg viewBox="0 0 24 24"><path d="M5 4l14 16M19 4L5 20"/></svg>', `of ${pub.length} published`], ["In the works", prod, "#d99a1e", ICON.edit, "Scripting to ready"], ["Ideas", ideas, "#8a93a8", ICON.bulb, "In the backlog"]];
   $("kpis").innerHTML = K.map(([l, n, c, ic, s]) => `<div class="card kpi"><span class="ic" style="background:${c}1f;color:${c}">${ic}</span><div><b>${n.toLocaleString()}</b><span>${esc(l)}</span>${s ? `<small class="muted">${esc(s)}</small>` : ""}</div></div>`).join("");
@@ -388,7 +389,7 @@ function overview() {
   const top = [...pub].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 6); const tm = Math.max(1, ...top.map(i => i.views || 0));
   $("statsAt").textContent = statsAt ? "As of " + statsAt : "";
   $("top").innerHTML = top.length ? top.map(i => `<span class="t" data-open="${esc(i.id)}">${esc(i.title)}</span><span class="n">${(i.views || 0).toLocaleString()}</span><span class="b"><i style="width:${(i.views || 0) / tm * 100}%"></i></span>`).join("") : `<p class="empty">No view data yet.</p>`;
-  const nx = items.filter(i => ["Scripting", "In production", "Ready"].includes(i.status));
+  const nx = items.filter(i => ["Scripting", "In production", "Ready", "Approved"].includes(i.status));
   $("next").innerHTML = nx.length ? nx.map(i => `<div class="li" data-open="${esc(i.id)}">${thumb(i)}<div class="tt"><b>${esc(i.title)}</b><span>${esc(i.type)}${i.plannedDate ? " · planned " + fmtDate(i.plannedDate) : ""}${i.duration ? " · " + esc(i.duration) : ""}</span></div>${pill(i.status)}</div>`).join("") : `<p class="empty">Nothing in progress. Move an idea forward in the pipeline.</p>`;
   const gap = items.filter(i => i.status === "Published" && !everywhere(i));
   $("liCount").textContent = `${gap.length} of ${items.filter(i => i.status === "Published").length}`;
@@ -404,7 +405,7 @@ const COLS = [
   ["views", "Views", i => i.views == null ? -1 : +i.views, v => v < 0 ? "No data" : v.toLocaleString()]];
 const colF = {}; let colSort = null, popCol = null;
 const passCols = (i, skip) => COLS.every(([k, , g]) => k === skip || !colF[k] || colF[k].has(String(g(i))));
-const RANK = { "Ready": 0, "In production": 1, "Scripting": 2, "Published": 3, "Idea": 4 };
+const RANK = { "Ready": 0, "Approved": 1, "In production": 2, "Scripting": 3, "Published": 4, "Idea": 5 };
 const rank = i => RANK[i.status] ?? 5;
 function library() {
   $("tTabs").innerHTML = TABS.map(([l]) => `<button type="button" data-tab="${esc(l)}" aria-pressed="${tab === l}">${esc(l)}</button>`).join("");
@@ -431,7 +432,7 @@ function library() {
 }
 
 function pipeline() {
-  const lanes = [...STAGES.slice(0, 4).map(([s, c]) => [s, c, s, "", i => i.status === s]),
+  const lanes = [...STAGES.slice(0, 5).map(([s, c]) => [s, c, s, "", i => i.status === s]),
     ["Published", "#1f9d63", "Published: some channels", "Still missing a channel", i => i.status === "Published" && !everywhere(i)],
     ["Published", "#0e7a4a", "Published: every channel", CH.map(c => c[1]).join(", "), i => i.status === "Published" && everywhere(i)]];
   $("board").innerHTML = lanes.map(([s, c, label, sub, f]) => {
@@ -440,8 +441,8 @@ function pipeline() {
     return `<div class="lane" data-lane="${esc(s)}"><h3><span><span class="pill" style="background:${c}1f;color:${c}">${esc(label)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</span><em>${L.length}</em></h3>` +
       L.map(i => `<div class="kc" draggable="${edit}" data-drag="${esc(i.id)}" data-open="${esc(i.id)}"><div class="r">${thumb(i)}<span>${esc(i.type)}</span></div><b>${esc(i.title)}</b>
       ${pubLane ? `<div class="r"><span>Published ${firstPub(i) ? fmtDate(firstPub(i)) : ""}</span></div>${chips(i, true)}` : `<div class="r">${i.plannedDate ? `<span>Planned ${fmtDate(i.plannedDate)}</span>` : ""}
-      ${s === "Ready" ? (i.approved ? `<span class="apd">✓ Approved</span>` : edit ? `<button class="ap" type="button" data-approve="${esc(i.id)}">Approve</button>` : "") : ""}
-      ${edit ? `<button class="nx" type="button" data-next="${esc(i.id)}">Next →</button>` : ""}</div>${s === "Ready" ? chips(i, true) : ""}`}</div>`).join("") + `</div>`;
+      ${s === "Approved" ? `<span class="apd">✓ Approved</span>` : s === "Ready" && edit ? `<button class="ap" type="button" data-approve="${esc(i.id)}">Approve</button>` : ""}
+      ${edit ? `<button class="nx" type="button" data-next="${esc(i.id)}">Next →</button>` : ""}</div>${s === "Ready" || s === "Approved" ? chips(i, true) : ""}`}</div>`).join("") + `</div>`;
   }).join("");
 }
 
@@ -506,13 +507,13 @@ function showItem(id) {
   if (i.views != null) meta.push(["Views / likes / comments", `${i.views} / ${i.likes ?? 0} / ${i.comments ?? 0}`]);
   if (i.plannedDate && i.status !== "Published") meta.push(["Planned for", fmtDate(i.plannedDate)]);
   const sec = (t, k, txt) => txt ? `<div><div class="th2"><h3 style="font-size:15px">${t}</h3><button class="btn sm" type="button" data-copytxt="${k}">${ICON.copy}Copy</button></div><div class="txt" style="margin-top:8px">${esc(txt)}</div></div>` : "";
-  $("dBody").innerHTML = media + (links ? `<div class="qlinks">${links}</div>` : "") + (i.status === "Ready" ? `<div class="apbox">${i.approved ? `<span class="apd">✓ Approved ${fmtDate(String(i.approved).slice(0, 10))}</span><p>Claude uploads approved videos to YouTube, scheduled for their planned date, the next time you message it.</p>${edit ? `<button class="btn sm" type="button" data-unapprove="${esc(i.id)}">Undo approval</button>` : ""}` : `<p>Reviewed the video, title, description and tags? Approve it, and Claude schedules it on YouTube${i.plannedDate ? " for " + fmtDate(i.plannedDate) : ""} the next time you message it.</p>${edit ? `<button class="btn sm pri" type="button" data-approve="${esc(i.id)}" style="background:var(--gr);border-color:var(--gr)">Approve for YouTube</button>` : `<p>Sign in to approve.</p>`}`}</div>` : "") +
+  $("dBody").innerHTML = media + (links ? `<div class="qlinks">${links}</div>` : "") + (i.status === "Approved" ? `<div class="apbox"><span class="apd">✓ Approved${i.approved ? " " + fmtDate(String(i.approved).slice(0, 10)) : ""}</span><p>Claude uploads approved videos to YouTube, scheduled for their planned date${i.plannedDate ? " (" + fmtDate(i.plannedDate) + ")" : ""}.</p>${edit ? `<button class="btn sm" type="button" data-unapprove="${esc(i.id)}">Undo approval</button>` : ""}</div>` : i.status === "Ready" ? `<div class="apbox"><p>Reviewed the video, title, description and tags? Approve it and Claude schedules it on YouTube${i.plannedDate ? " for " + fmtDate(i.plannedDate) : ""}.</p>${edit ? `<button class="btn sm pri" type="button" data-approve="${esc(i.id)}" style="background:var(--gr);border-color:var(--gr)">Approve</button>` : `<p>${MEDIA ? "Saving isn't switched on for this site yet." : "Sign in to approve."}</p>`}</div>` : "") +
     `<div><h3 style="font-size:15px;margin-bottom:8px">Channels</h3>${chips(i, true)}</div>` + `<div class="meta">${meta.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("")}</div>` +
     (i.keywords ? `<div class="th2"><h3 style="font-size:15px">Keywords / tags</h3><button class="btn sm" type="button" data-copytxt="keywords">${ICON.copy}Copy</button></div><div style="display:flex;flex-wrap:wrap;gap:6px">${i.keywords.split(",").map(k => k.trim()).filter(Boolean).map(k => `<span class="pill" style="background:var(--chip);color:var(--soft)">${esc(k)}</span>`).join("")}</div>` : "") +
     (i.notes ? `<div class="txt" style="border-left:4px solid var(--am)"><b>Notes: </b>${esc(i.notes)}</div>` : "") +
     sec("Description", "desc", i.desc) + sec("Transcript", "transcript", i.transcript) +
     (!i.desc && !i.transcript && !i.notes ? `<p class="empty">No description or transcript yet.${edit ? " Use Edit to add them." : ""}</p>` : "");
-  $("dFoot").innerHTML = edit ? `<button class="btn pri" type="button" data-pub="${esc(i.id)}|">${ICON.play}Mark as published</button><button class="btn" type="button" id="eBtn">${ICON.edit}Edit</button><select id="mv" aria-label="Move to stage" class="btn" style="padding:0 10px">${STAGES.map(([s]) => `<option ${s === i.status ? "selected" : ""}>${esc(s)}</option>`).join("")}</select><button class="btn del" type="button" id="xBtn">Delete</button>` : (MEDIA ? `<span class="muted">Editing isn't switched on for this site yet.</span>` : `<span class="muted">Sign in to claude.ai to edit.</span>`);
+  $("dFoot").innerHTML = edit ? `${i.status !== "Approved" && i.status !== "Published" ? `<button class="btn" type="button" data-approve="${esc(i.id)}" style="background:var(--gr);border-color:var(--gr);color:#fff">✓ Approve</button>` : ""}<button class="btn pri" type="button" data-pub="${esc(i.id)}|">${ICON.play}Mark as published</button><button class="btn" type="button" id="eBtn">${ICON.edit}Edit</button><select id="mv" aria-label="Move to stage" class="btn" style="padding:0 10px">${STAGES.map(([s]) => `<option ${s === i.status ? "selected" : ""}>${esc(s)}</option>`).join("")}</select><button class="btn del" type="button" id="xBtn">Delete</button>` : (MEDIA ? `<span class="muted">Editing isn't switched on for this site yet.</span>` : `<span class="muted">Sign in to claude.ai to edit.</span>`);
   openDrawer();
 }
 
@@ -606,9 +607,9 @@ document.addEventListener("click", async e => {
   const pb = t.closest("[data-pub]"); if (pb) { e.stopPropagation(); const [id, k] = pb.dataset.pub.split("|"); pubDialog(id, k); return; }
   const li = t.closest("[data-li]"); if (li) { e.stopPropagation(); const d = new Date(); patch(li.dataset.li, { liStatus: "Posted", liDate: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }); return; }
   const mk = t.closest("[data-mark]"); if (mk) { e.stopPropagation(); const [id, k] = mk.dataset.mark.split("|"); patch(id, { [k + "Status"]: "Posted", [k + "Date"]: todayStr(), status: "Published" }); return; }
-  const ap = t.closest("[data-approve]"); if (ap) { e.stopPropagation(); patch(ap.dataset.approve, { approved: new Date().toISOString() }); return; }
-  const ua = t.closest("[data-unapprove]"); if (ua) { e.stopPropagation(); patch(ua.dataset.unapprove, { approved: "" }); return; }
-  const nx = t.closest("[data-next]"); if (nx) { e.stopPropagation(); const i = items.find(x => x.id === nx.dataset.next); const k = STAGES.findIndex(s => s[0] === i.status); patch(i.id, { status: STAGES[Math.min(k + 1, 4)][0] }); return; }
+  const ap = t.closest("[data-approve]"); if (ap) { e.stopPropagation(); patch(ap.dataset.approve, { approved: new Date().toISOString(), status: "Approved" }); return; }
+  const ua = t.closest("[data-unapprove]"); if (ua) { e.stopPropagation(); patch(ua.dataset.unapprove, { approved: "", status: "Ready" }); return; }
+  const nx = t.closest("[data-next]"); if (nx) { e.stopPropagation(); const i = items.find(x => x.id === nx.dataset.next); const k = STAGES.findIndex(s => s[0] === i.status); patch(i.id, STAGES[Math.min(k + 1, 5)][0] === "Approved" ? { status: "Approved", approved: new Date().toISOString() } : { status: STAGES[Math.min(k + 1, 5)][0] }); return; }
   const hc = t.closest("[data-col]"); if (hc) { if (popCol === hc.dataset.col) closePop(); else openPop(hc.dataset.col, hc); return; }
   if (t.closest("#clearF")) { for (const k in colF) colF[k] = null; colSort = null; render(); return; }
   const tb = t.closest("[data-tab]"); if (tb) { tab = tb.dataset.tab; render(); return; }
@@ -623,13 +624,14 @@ document.addEventListener("click", async e => {
   if (t.closest("#xBtn")) { deleting = items.find(x => x.id === openId); $("cMsg").textContent = deleting.title; $("confirm").style.display = "block"; $("cScrim").classList.add("open"); return; }
   const op = t.closest("[data-open]"); if (op && !t.closest("a,button,select")) { showItem(op.dataset.open); return; }
 });
-document.addEventListener("change", e => { if (e.target.id === "mv") patch(openId, { status: e.target.value }); });
+document.addEventListener("change", e => { if (e.target.id === "mv") patch(openId, stageDoc(e.target.value)); });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && popCol) { closePop(); return; }
   if (e.key === "Escape") { if ($("pdlg").style.display === "block") hidePub(); else if ($("confirm").style.display === "block") hideConfirm(); else closeDrawer(); }
   if (e.key === "Enter" && e.target.matches(".tr.row")) showItem(e.target.dataset.open);
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("q").focus(); }
 });
+function stageDoc(v) { return v === "Approved" ? { status: v, approved: new Date().toISOString() } : v === "Ready" ? { status: v, approved: "" } : { status: v }; }
 let pubId = null;
 function pubDialog(id, k) {
   const i = items.find(x => x.id === id); if (!i) return; pubId = id;
@@ -662,7 +664,7 @@ $("pSave").onclick = async () => {
       Object.assign(doc, { [c + "Status"]: "Posted", [c + "Date"]: d, [c + "Url"]: url }); any = true;
     } else if (i[c + "Status"] === "Posted") Object.assign(doc, { [c + "Status"]: "Not posted", [c + "Date"]: "", [c + "Url"]: "" });
   }
-  doc.status = any ? "Published" : (i.status === "Published" ? "Ready" : i.status);
+  doc.status = any ? "Published" : (i.status === "Published" ? (i.approved ? "Approved" : "Ready") : i.status);
   if (any) doc.plannedDate = i.plannedDate && i.status !== "Published" ? "" : i.plannedDate;
   $("pErr").textContent = "Saving…"; $("pSave").disabled = true;
   try { await write(id, doc); hidePub(); }
@@ -682,7 +684,7 @@ $("fYt").addEventListener("change", render);
 $("fSort").addEventListener("change", () => { colSort = null; render(); });
 $("board").addEventListener("dragstart", e => { const c = e.target.closest("[data-drag]"); if (c) { dragId = c.dataset.drag; e.dataTransfer.effectAllowed = "move"; } });
 $("board").addEventListener("dragover", e => { const l = e.target.closest("[data-lane]"); if (l && dragId) { e.preventDefault(); for (const x of $("board").children) x.classList.toggle("drop", x === l); } });
-$("board").addEventListener("drop", e => { const l = e.target.closest("[data-lane]"); if (l && dragId) { e.preventDefault(); patch(dragId, { status: l.dataset.lane }); } dragId = null; for (const x of $("board").children) x.classList.remove("drop"); });
+$("board").addEventListener("drop", e => { const l = e.target.closest("[data-lane]"); if (l && dragId) { e.preventDefault(); patch(dragId, stageDoc(l.dataset.lane)); } dragId = null; for (const x of $("board").children) x.classList.remove("drop"); });
 $("board").addEventListener("dragend", () => { dragId = null; for (const x of $("board").children) x.classList.remove("drop"); });
 window.addEventListener("hashchange", route);
 
