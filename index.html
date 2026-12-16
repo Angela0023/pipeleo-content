@@ -351,6 +351,7 @@ function merge() {
   const map = new Map(base.map(b => [b.id, b]));
   for (const [id, d] of Object.entries(dbDocs)) {
     if (map.has(id) && "url" in d && !("ytUrl" in d)) continue; // first-version copy of a YouTube item: the library file is newer
+    if (map.has(id) && (map.get(id).updated || 0) > (d.updated || 0)) continue; // the library file was updated after this saved change (e.g. Claude published it)
     map.set(id, { ...(map.get(id) || {}), ...d });
   }
   items = [...map.entries()].filter(([, v]) => !v.deleted).map(([id, v]) => norm(v, id));
